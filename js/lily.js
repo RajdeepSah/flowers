@@ -12,6 +12,7 @@
     // o: { x, y, pivot:{x,y}, rot, tilt, tiltAxis, sway, petals:[...], stamens:{...}, seed, throat }
     constructor(o) {
       Object.assign(this, { rot: 0, tilt: 1, tiltAxis: 0, sway: 1, stiff: 1 }, o);
+      if (F.reducedMotion) this.sway *= 0.35;
       const rnd = F.rng(this.seed * 7919 + 3);
       this.rnd = rnd;
       this.pivot = this.pivot || { x: this.x, y: this.y };
@@ -217,18 +218,18 @@
       }
       // Stamens.
       for (const s of this.stamenList) {
-        const [ex, ey, ang] = curve(s, 4.6 * sz, '#a6c43a');
-        curve(s, 2 * sz, 'rgba(244,240,96,0.95)');
+        const [ex, ey, ang] = curve(s, 5.6 * sz, '#a6c43a');
+        curve(s, 2.6 * sz, 'rgba(244,240,96,0.95)');
         ctx.save();
         ctx.translate(ex, ey);
         ctx.rotate(ang + Math.PI / 2 + s.ar);
         ctx.fillStyle = '#9c3612';
         ctx.beginPath();
-        ctx.ellipse(0, 0, 12 * sz, 4.6 * sz, 0, 0, F.TAU);
+        ctx.ellipse(0, 0, 14 * sz, 5.4 * sz, 0, 0, F.TAU);
         ctx.fill();
         ctx.fillStyle = '#d8661f';
         ctx.beginPath();
-        ctx.ellipse(-0.5 * sz, -1 * sz, 9.5 * sz, 3 * sz, 0, 0, F.TAU);
+        ctx.ellipse(-0.5 * sz, -1 * sz, 11 * sz, 3.4 * sz, 0, 0, F.TAU);
         ctx.fill();
         ctx.fillStyle = 'rgba(250,170,70,0.9)';
         for (const d of s.dots) {

@@ -4,34 +4,37 @@
 (function (F) {
   F.PALETTES = {
     lily: {
-      grad: [[0, '#6f0b2d'], [0.14, '#b0114a'], [0.45, '#e01c60'], [0.8, '#dc1a5d'], [1, '#c51452']],
+      grad: [[0, '#5e0824'], [0.14, '#a00e40'], [0.45, '#d8164f'], [0.8, '#d01650'], [1, '#b81248']],
       rib: ['#d9e45c', '#f0a030', 'rgba(235,80,40,0)'],
       ribLen: 0.55,
-      rim: '255,212,228',
-      rimStrength: 1,
-      hair: '255,236,244',
-      hairDensity: 1.5,
-      glow: 'rgba(255,165,205,0.6)',
+      rim: '255,218,232',
+      rimStrength: 1.1,
+      hair: '255,238,246',
+      hairDensity: 2.4,
+      hairLen: 1.35,
+      mottle: '80,0,25',
+      glow: 'rgba(255,170,210,0.7)',
       vein: '110,0,38',
       fold: 0.28,
       baseShade: '70,0,25',
       spots: [
-        { c: '88,0,26', n: 8, r: [0.5, 3.0], t: [0.06, 0.8] },
+        { c: '80,0,24', n: 9, r: [0.6, 4.2], t: [0.05, 0.85] },
         { c: '235,120,40', n: 0.8, r: [0.4, 1.3], t: [0.03, 0.3], mid: true },
       ],
     },
     wilted: {
-      grad: [[0, '#8a6a1c'], [0.25, '#d2b444'], [0.6, '#e8cc62'], [0.88, '#cfa060'], [1, '#a57058']],
+      grad: [[0, '#8a6a1c'], [0.22, '#dcb93a'], [0.55, '#f0d048'], [0.85, '#d89a50'], [1, '#b0605a']],
       rib: ['#b8c844', '#e0b848', 'rgba(210,150,70,0)'],
       ribLen: 0.7,
-      rim: '235,160,150',
-      rimStrength: 0.8,
+      rim: '210,120,120',
+      rimStrength: 1,
       hair: '255,228,205',
-      hairDensity: 0.8,
+      hairDensity: 1.6,
+      mottle: '140,80,40',
       glow: 'rgba(240,190,150,0.35)',
       vein: '120,70,30',
       fold: 0.25,
-      spots: [{ c: '115,60,30', n: 1.2, r: [0.4, 1.8], t: [0.1, 0.9] }],
+      spots: [{ c: '115,60,30', n: 2.5, r: [0.4, 2.2], t: [0.1, 0.95] }],
     },
     bud: {
       grad: [[0, '#2f5a1a'], [0.35, '#5f8d2c'], [0.75, '#a9bf44'], [1, '#c8cf55']],
@@ -92,7 +95,13 @@
       const c = center[i];
       const t = c.t;
       c.tx = tx; c.ty = ty; c.nx = -ty; c.ny = tx;
-      const s = Math.pow(Math.sin(Math.PI * Math.pow(t, pw)), p.shape || 1.35);
+      let s = Math.pow(Math.sin(Math.PI * Math.pow(t, pw)), p.shape || 1.35);
+      if (p.blunt && t > 0.82) {
+        // round the tip off a little instead of a sharp point
+        const s82 = Math.pow(Math.sin(Math.PI * Math.pow(0.82, pw)), p.shape || 1.35);
+        const u = (t - 0.82) / 0.18;
+        s = F.lerp(s, s82 * Math.sqrt(Math.max(0, 1 - u * u)), p.blunt);
+      }
       const w = W * (base * (1 - t) + (1 - base) * s) * 0.5;
       c.w = w;
       const rf1 = 1 + (p.ruffle || 0) * (F.noise1(t * 7 + p.seed) * 2 - 1) * t;
@@ -213,7 +222,7 @@
       rg.addColorStop(0.45, pal.rib[1]);
       rg.addColorStop(1, pal.rib[2]);
       ctx.strokeStyle = rg;
-      const layers = [[0.5, 0.14], [0.32, 0.28], [0.16, 0.6], [0.05, 0.95]];
+      const layers = [[0.55, 0.2], [0.34, 0.42], [0.17, 0.78], [0.05, 1]];
       for (const [wf, a] of layers) {
         ctx.globalAlpha = a;
         ctx.lineWidth = W * wf;
@@ -237,6 +246,23 @@
       ctx.moveTo(x, y);
       ctx.lineTo(x + c.tx * len, y + c.ty * len);
       ctx.stroke();
+    }
+
+    // Soft mottled blotches (painterly look).
+    if (pal.mottle) {
+      const nM = Math.floor(area / 220);
+      for (let i = 0; i < nM; i++) {
+        const c = center[2 + Math.floor(rnd() * (center.length - 4))];
+        const u = (rnd() * 2 - 1) * 0.8;
+        const rr = 4 + rnd() * W * 0.18;
+        const x = c.x + c.nx * c.w * u, y = c.y + c.ny * c.w * u;
+        const mg = ctx.createRadialGradient(x, y, 0, x, y, rr);
+        const light = rnd() < 0.35;
+        mg.addColorStop(0, light ? 'rgba(255,190,215,0.16)' : `rgba(${pal.mottle},0.22)`);
+        mg.addColorStop(1, light ? 'rgba(255,190,215,0)' : `rgba(${pal.mottle},0)`);
+        ctx.fillStyle = mg;
+        ctx.fillRect(x - rr, y - rr, rr * 2, rr * 2);
+      }
     }
 
     // Spots.
@@ -288,8 +314,8 @@
         nx += a.c.tx * tipBlend;
         ny += a.c.ty * tipBlend;
         const ang = Math.atan2(ny, nx) + (rnd() - 0.5) * 1.4;
-        let len = 2 + Math.pow(rnd(), 2) * 8;
-        if (rnd() < 0.05) len = 10 + rnd() * 13;
+        let len = (2 + Math.pow(rnd(), 2) * 8) * (pal.hairLen || 1);
+        if (rnd() < 0.05) len = 10 + rnd() * 14;
         const dx = Math.cos(ang);
         const dy = Math.sin(ang);
         const sx = x - dx * 1.5;

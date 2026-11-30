@@ -4,9 +4,10 @@
   F.DESIGN = { w: 1050, h: 1200, box: { x: 125, y: 15, w: 895, h: 1185 } };
 
   // Petal shorthand: angle (deg, 0 = right, 90 = down), length, width, extras.
-  const WIDEN = { lily: 1.5, wilted: 1.35, bud: 1, leaf: 1 };
+  const WIDEN = { lily: 1.7, wilted: 1.3, bud: 1, leaf: 1 };
   const P = (a, L, W, x) => {
-    const o = Object.assign({ a, L, W, bend: 0, hook: 0, wpos: 0.42, ruffle: 0.08, asym: 0, pal: 'lily' }, x || {});
+    const o = Object.assign({ a, L, W, bend: 0, hook: 0, wpos: 0.42, ruffle: 0.16, asym: 0, pal: 'lily', blunt: 0.75 }, x || {});
+    if (o.pal === 'wilted') o.ruffle = Math.max(o.ruffle, 0.22);
     o.W = W * WIDEN[o.pal];
     return o;
   };
@@ -100,7 +101,7 @@
       Object.assign(this, o);
       const rnd = F.rng(seed);
       this.dots = [];
-      const n = Math.floor(this.w * 80);
+      const n = Math.floor(this.w * 50);
       for (let i = 0; i < n; i++) {
         this.dots.push({ t: rnd(), u: rnd() * 2 - 1, s: 0.6 + rnd() * 1.3, dark: rnd() < 0.45 });
       }

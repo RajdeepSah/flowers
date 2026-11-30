@@ -9,6 +9,18 @@ An animated, touch-friendly bouquet of crimson lilies drawn live on a
 
 Works in Safari (iPhone/iPad/Mac) and Chrome.
 
+### Open it on your phone (GitHub Pages)
+1. Merge this branch into `main`.
+2. GitHub repo → **Settings → Pages** → Source: *Deploy from a branch* →
+   Branch: `main`, folder `/ (root)` → Save.
+3. After a minute open `https://<your-username>.github.io/flowers/` in Safari or Chrome.
+
+## Test
+```
+npm i -D playwright && npx playwright install chromium   # once
+node tests/smoke.js
+```
+
 ## Touch
 - **Drag** a flower – it bends and springs back
 - **Tap** a flower – it blooms and releases pollen
@@ -26,6 +38,7 @@ js/bouquet.js   layout: flowers, stems, leaves, threads
 js/input.js     mouse + touch handling
 js/main.js      start-up and animation loop
 tests/smoke.js  automated browser test
+tests/petals.html  preview of single petals
 docs/           plan and progress
 ```
 

@@ -13,6 +13,8 @@
     };
   };
 
+  F.reducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
   F.lerp = (a, b, t) => a + (b - a) * t;
   F.clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
   F.smooth = (t) => t * t * (3 - 2 * t);

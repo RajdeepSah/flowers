@@ -33,7 +33,7 @@
 
   function bake(scale) {
     // Petal images are painted a little sharper than needed so a bloom still looks crisp.
-    const sc = Math.min(scale * 1.15, 3);
+    const sc = Math.min(scale * 1.15, 2.5); // cap keeps memory low on big iPads
     bouquet.bake(sc);
     view.baked = scale;
   }
