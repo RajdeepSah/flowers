@@ -39,3 +39,13 @@ html, body {
 }
 
 #hint.show { opacity: 1; }
+
+#fade {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  pointer-events: none;
+  transition: opacity 1.8s ease;
+}
+
+#fade.gone { opacity: 0; }
