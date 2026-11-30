@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { rng, deg, clamp, noise1, reducedMotion } from './util.js';
 import { petalShape, petalGeometry, fiberGeometry, fiberMaterial } from './petal.js';
 import { petalTextures, antherTexture } from './textures.js';
+import { petalShading, makePetalUniforms } from './shading.js';
 
 const Z = new THREE.Vector3(0, 0, 1);
 const tmpQ = new THREE.Quaternion();
@@ -88,10 +89,49 @@ function facingQuat(facing, roll) {
 }
 
 let antherTex = null;
-const filamentMat = new THREE.MeshStandardMaterial({ color: '#d2dc50', roughness: 0.42, emissive: '#4a5200', emissiveIntensity: 0.35 });
-const pistilMat = new THREE.MeshStandardMaterial({ color: '#86ac3e', roughness: 0.38, emissive: '#1a3000', emissiveIntensity: 0.3 });
-const stigmaMat = new THREE.MeshStandardMaterial({ color: '#557f26', roughness: 0.5 });
+const filamentMat = petalShading(new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.32, sheen: 0.4, sheenColor: new THREE.Color('#f4ffb0'), emissive: '#3a4400', emissiveIntensity: 0.25 }),
+  makePetalUniforms(1, 0.9, '#ffff99'), { flex: false });
+const pistilMat = petalShading(new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.3, sheen: 0.3, sheenColor: new THREE.Color('#e0ffa0'), emissive: '#1a3000', emissiveIntensity: 0.25 }),
+  makePetalUniforms(1, 0.7, '#ccff88'), { flex: false });
+const stigmaMat = new THREE.MeshPhysicalMaterial({ color: '#4f6c22', roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.15 }); // sticky, wet look
 const throatMat = new THREE.MeshStandardMaterial({ color: '#7c9a2c', roughness: 0.7 });
+const pollenGrainMat = new THREE.PointsMaterial({ size: 1.7, vertexColors: true, sizeAttenuation: true });
+
+// Tube whose radius and colour change along its length (filaments, pistil).
+function taperTube(curve, segs, radial, r0, r1, cols) {
+  const frames = curve.computeFrenetFrames(segs, false);
+  const pos = [], nrm = [], col = [], idx = [];
+  const c = new THREE.Color(), ca = new THREE.Color(), cb = new THREE.Color();
+  for (let i = 0; i <= segs; i++) {
+    const t = i / segs;
+    const P = curve.getPointAt(t);
+    const N = frames.normals[i], B = frames.binormals[i];
+    const r = (r0 + (r1 - r0) * t) * (1 + 0.35 * Math.exp(-t * 18));
+    let k = 0;
+    while (k < cols.length - 2 && t > cols[k + 1][0]) k++;
+    const f = Math.min(1, Math.max(0, (t - cols[k][0]) / (cols[k + 1][0] - cols[k][0])));
+    c.copy(ca.set(cols[k][1])).lerp(cb.set(cols[k + 1][1]), f);
+    for (let j = 0; j <= radial; j++) {
+      const th = (j / radial) * Math.PI * 2;
+      const nx = N.x * Math.cos(th) + B.x * Math.sin(th);
+      const ny = N.y * Math.cos(th) + B.y * Math.sin(th);
+      const nz = N.z * Math.cos(th) + B.z * Math.sin(th);
+      pos.push(P.x + nx * r, P.y + ny * r, P.z + nz * r);
+      nrm.push(nx, ny, nz);
+      col.push(c.r, c.g, c.b);
+      if (i < segs && j < radial) {
+        const a = i * (radial + 1) + j;
+        idx.push(a, a + radial + 1, a + 1, a + radial + 1, a + radial + 2, a + 1);
+      }
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.setIndex(idx);
+  return g;
+}
 
 // A flower made of curved 3D petals (also used for the wilted flower and leaves).
 export class Flower extends Swayer {
@@ -107,20 +147,24 @@ export class Flower extends Swayer {
       const shape = petalShape(Object.assign({ seed: o.seed * 10 + i * 1.37 }, pd));
       const geo = petalGeometry(shape, quality.segU, quality.segV);
       const t = petalTextures(shape, this.kind, this.rnd, this.kind === 'leaf' ? texSize / 2 : texSize);
-      const common = { roughness: 0.6, metalness: 0, sheen: 0.4, sheenRoughness: 0.5, emissive: new THREE.Color('#ffffff'), emissiveIntensity: 0.03 };
-      const sheenColor = new THREE.Color(this.kind === 'lily' ? '#ff6f9f' : this.kind === 'wilted' ? '#e8c060' : '#90d080');
-      const front = new THREE.MeshPhysicalMaterial(Object.assign({}, common, {
-        map: t.front.map, emissiveMap: t.front.map, bumpMap: t.front.bump, bumpScale: 2.2, sheenColor, side: THREE.FrontSide, shadowSide: THREE.DoubleSide,
-      }));
-      const back = new THREE.MeshPhysicalMaterial(Object.assign({}, common, {
-        map: t.back.map, emissiveMap: t.back.map, bumpMap: t.back.bump, bumpScale: 1.4, sheenColor, side: THREE.BackSide,
-      }));
+      const lily = this.kind === 'lily';
+      const common = { roughness: 1, metalness: 0, sheen: 0.4, sheenRoughness: 0.5, emissive: new THREE.Color('#ffffff'), emissiveIntensity: 0.03 };
+      const sheenColor = new THREE.Color(lily ? '#ff6f9f' : this.kind === 'wilted' ? '#e8c060' : '#90d080');
+      const uniforms = makePetalUniforms(shape.L, this.kind === 'leaf' ? 0.2 : 0.38, lily ? '#ff3c80' : this.kind === 'wilted' ? '#ffd070' : '#a0ff80');
+      const front = petalShading(new THREE.MeshPhysicalMaterial(Object.assign({}, common, {
+        map: t.front.map, emissiveMap: t.front.map, bumpMap: t.front.surf, roughnessMap: t.front.surf, bumpScale: 2.4,
+        sheenColor, side: THREE.FrontSide, shadowSide: THREE.DoubleSide,
+      })), uniforms);
+      const back = petalShading(new THREE.MeshPhysicalMaterial(Object.assign({}, common, {
+        map: t.back.map, emissiveMap: t.back.map, bumpMap: t.back.surf, roughnessMap: t.back.surf, bumpScale: 1.4, sheenColor, side: THREE.BackSide,
+      })), uniforms);
       const mFront = new THREE.Mesh(geo, front);
       const mBack = new THREE.Mesh(geo, back);
       mFront.castShadow = true;
       mFront.receiveShadow = mBack.receiveShadow = true;
       mFront.userData.owner = mBack.userData.owner = this;
-      const fib = new THREE.LineSegments(fiberGeometry(shape, this.rnd, o.fibers || {}), fiberMaterial);
+      const fibMat = petalShading(fiberMaterial.clone(), uniforms, { translucent: false });
+      const fib = new THREE.LineSegments(fiberGeometry(shape, this.rnd, o.fibers || {}), fibMat);
       fib.frustumCulled = false;
       const spin = new THREE.Group();
       spin.rotation.z = deg(pd.phi);
@@ -130,7 +174,7 @@ export class Flower extends Swayer {
       this.group.add(spin);
       this.pickables.push(mFront, mBack);
       this.petals.push({
-        spin, hinge, front, back, shape, phi: deg(pd.phi), lift: deg(pd.lift || 0),
+        spin, hinge, front, back, shape, uniforms, phi: deg(pd.phi), lift: deg(pd.lift || 0),
         fl: 0, fv: 0, ph: this.rnd() * 6.28, tip: new THREE.Vector3(),
       });
       this.maxL = Math.max(this.maxL, shape.L);
@@ -146,41 +190,72 @@ export class Flower extends Swayer {
 
   buildStamens(s) {
     if (!antherTex) antherTex = antherTexture(rng(99));
-    const antherMat = new THREE.MeshStandardMaterial({ map: antherTex.map, bumpMap: antherTex.bump, bumpScale: 3, roughness: 0.95 });
+    const antherMat = new THREE.MeshStandardMaterial({ map: antherTex.map, bumpMap: antherTex.bump, bumpScale: 4, roughness: 0.92 });
     this.antherMat = antherMat;
     // gravity in the flower's local frame
     const down = new THREE.Vector3(0, -1, 0).applyQuaternion(this.baseQ.clone().invert());
     const side = new THREE.Vector3().fromArray(s.lean || [0, 0, 0]).applyQuaternion(this.baseQ.clone().invert());
     this.stamens = [];
     const n = s.n || 6;
+    const up = down.clone().negate();
     const make = (dir, len, radius, isPistil) => {
       const g = new THREE.Group();
+      const droop = len * (s.droop || 0.2) * 0.5;
       const p0 = new THREE.Vector3(0, 0, 4);
-      const p1 = dir.clone().multiplyScalar(len * 0.55);
-      const p2 = dir.clone().multiplyScalar(len).addScaledVector(down, len * (s.droop || 0.2) * 0.5);
-      const curve = new THREE.QuadraticBezierCurve3(p0, p1, p2);
-      const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 18, radius, 7, false), isPistil ? pistilMat : filamentMat);
+      const p1 = dir.clone().multiplyScalar(len * 0.4);
+      const p2 = dir.clone().multiplyScalar(len * 0.8).addScaledVector(down, droop);
+      // the very tip lifts a little (lily filaments curl upward at the end)
+      const p3 = dir.clone().multiplyScalar(len).addScaledVector(down, droop * 0.7).addScaledVector(up, len * 0.04);
+      const curve = new THREE.CubicBezierCurve3(p0, p1, p2, p3);
+      const cols = isPistil
+        ? [[0, '#d6e6a0'], [0.4, '#a6c450'], [1, '#86aa3a']]
+        : [[0, '#f0f2cc'], [0.35, '#dce864'], [1, '#c8d444']];
+      const tube = new THREE.Mesh(taperTube(curve, 22, 8, radius * 1.15, radius * 0.6, cols), isPistil ? pistilMat : filamentMat);
       tube.castShadow = true;
       g.add(tube);
       const tan = curve.getTangent(1);
       if (isPistil) {
         for (let k = 0; k < 3; k++) {
-          const st = new THREE.Mesh(new THREE.SphereGeometry(4.2, 10, 8), stigmaMat);
+          const st = new THREE.Mesh(new THREE.SphereGeometry(4.6, 12, 10), stigmaMat);
           const a = (k / 3) * Math.PI * 2;
           const perp = new THREE.Vector3(Math.cos(a), Math.sin(a), 0).cross(tan).normalize();
-          st.position.copy(p2).addScaledVector(perp, 3.2).addScaledVector(tan, 2);
+          st.position.copy(p3).addScaledVector(perp, 3.4).addScaledVector(tan, 2);
+          st.scale.set(1, 1, 0.8);
           g.add(st);
         }
       } else {
-        const an = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), antherMat);
-        let perp = new THREE.Vector3(this.rnd() - 0.5, this.rnd() - 0.5, this.rnd() - 0.5).cross(tan).normalize();
+        // anther: long capsule with a groove, lying across the filament tip
+        const ag = new THREE.SphereGeometry(1, 22, 14);
+        const ap = ag.attributes.position;
+        for (let k = 0; k < ap.count; k++) {
+          const x = ap.getX(k), y = ap.getY(k), z = ap.getZ(k);
+          const groove = 1 - 0.28 * Math.exp(-(z * z) / 0.04) * (y > 0 ? 1 : 0);
+          ap.setXYZ(k, x * (1 - 0.15 * y * y), y * groove, z);
+        }
+        ag.computeVertexNormals();
+        const an = new THREE.Mesh(ag, antherMat);
+        const perp = new THREE.Vector3(this.rnd() - 0.5, this.rnd() - 0.5, this.rnd() - 0.5).cross(tan).normalize();
         const third = new THREE.Vector3().crossVectors(tan, perp).normalize();
         an.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(perp, third, tan));
-        an.scale.set(14 * (s.size || 1), 5.2 * (s.size || 1), 5.2 * (s.size || 1));
-        an.position.copy(p2);
+        const sz = s.size || 1;
+        an.scale.set(15 * sz, 5.6 * sz, 5.6 * sz);
+        an.position.copy(p3);
         an.castShadow = true;
         g.add(an);
-        g.userData.tip = p2.clone();
+        // loose pollen grains clinging to the anther
+        const gp = [], gc = [];
+        for (let k = 0; k < 90; k++) {
+          const v = new THREE.Vector3(this.rnd() * 2 - 1, this.rnd() * 2 - 1, this.rnd() * 2 - 1).normalize();
+          v.multiplyScalar(1.05 + this.rnd() * 0.25).multiply(an.scale).applyQuaternion(an.quaternion).add(p3);
+          gp.push(v.x, v.y, v.z);
+          const o = 0.75 + this.rnd() * 0.25;
+          gc.push(1 * o, (0.42 + this.rnd() * 0.25) * o, 0.08 * o);
+        }
+        const pg = new THREE.BufferGeometry();
+        pg.setAttribute('position', new THREE.Float32BufferAttribute(gp, 3));
+        pg.setAttribute('color', new THREE.Float32BufferAttribute(gc, 3));
+        g.add(new THREE.Points(pg, pollenGrainMat));
+        g.userData.tip = p3.clone();
       }
       this.group.add(g);
       return { g, w: 0, wv: 0, ax: this.rnd() - 0.5, ay: this.rnd() - 0.5 };
@@ -189,10 +264,10 @@ export class Flower extends Swayer {
       const a = (i / n) * Math.PI * 2 + (this.rnd() - 0.5) * 0.5;
       const dir = new THREE.Vector3(Math.cos(a), Math.sin(a), 0).multiplyScalar(s.spread || 0.35)
         .add(new THREE.Vector3(0, 0, 1)).add(side).normalize();
-      this.stamens.push(make(dir, s.len * (0.85 + this.rnd() * 0.2), 2.6, false));
+      this.stamens.push(make(dir, s.len * (0.85 + this.rnd() * 0.2), 2.8, false));
     }
     const pdir = new THREE.Vector3(0, 0, 1).add(side).normalize();
-    this.stamens.push(make(pdir, s.len * 1.08, 3.6, true));
+    this.stamens.push(make(pdir, s.len * 1.08, 4, true));
   }
 
   bloom() {
@@ -235,7 +310,8 @@ export class Flower extends Swayer {
     const open = this.open;
     for (const p of this.petals) {
       const breathe = Math.sin(t * 1.1 + p.ph) * 0.015;
-      p.hinge.rotation.y = -(p.lift + p.fl * 0.8 + breathe - open * 0.25);
+      p.hinge.rotation.y = -(p.lift + p.fl * 0.45 + breathe * 0.5 - open * 0.22);
+      p.uniforms.uFlex.value = p.fl * 0.55 + breathe * 2 - open * 0.12; // soft bend along the petal
       p.spin.rotation.z = p.phi + p.fl * 0.25;
       const sc = 1 + open * 0.06;
       p.hinge.scale.setScalar(sc);

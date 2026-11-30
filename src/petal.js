@@ -8,7 +8,7 @@ const DEFAULTS = {
   L: 250, W: 120, wpos: 0.42, shape: 1.3, blunt: 0.6, base: 0.12,
   rise: 0.28, recurve: 0.5, tipCurl: 0.25, // side profile (forward, then curving back)
   sideBend: 0, twist: 0,
-  groove: 0.18, cup: 0.22, wave: 0.12, waveFreq: 2.2, // cross-section
+  fold: 0, groove: 0.18, cup: 0.22, wave: 0.12, waveFreq: 2.2, // cross-section
   irregular: 0.12, crumple: 0, asym: 0, seed: 1,
 };
 
@@ -68,7 +68,9 @@ export function petalShape(params) {
     const hw = halfWidth(u, side);
     const av = Math.abs(v);
     const s = v * hw;
-    let z = -p.groove * hw * Math.exp(-(v * v) / 0.05) * (1 - u * 0.6); // central groove
+    // V-fold along the midrib: the two halves angle up from a soft crease
+    let z = p.fold * hw * (Math.sqrt(v * v + 0.012) - 0.11) * (1 - u * 0.45);
+    z -= p.groove * hw * Math.exp(-(v * v) / 0.05) * (1 - u * 0.6); // central groove
     z -= p.cup * hw * av * av; // margins roll back
     z += p.wave * hw * Math.pow(av, 2.2) * Math.sin(TAU * p.waveFreq * u + sd + side * 2.1) * smooth(Math.min(1, u * 1.6)); // ruffles
     if (p.crumple) z += p.crumple * hw * (noise2(u * 7 + sd, v * 2.2 + sd) - 0.5) * 2;

@@ -10,7 +10,7 @@ const V = (x, y, z = 0) => new THREE.Vector3(x, -y, z);
 
 // Lily petal. phi = direction around the flower (deg, counter-clockwise).
 const lilyPetal = (phi, L, W, x) => Object.assign({
-  phi, L: L * 1.2, W: W * 1.3, lift: 8, rise: 0.26, recurve: 0.48, tipCurl: 0.32, groove: 0.2, cup: 0.12,
+  phi, L: L * 1.2, W: W * 1.3, lift: 8, rise: 0.26, recurve: 0.48, tipCurl: 0.32, fold: 0.34, groove: 0.16, cup: 0.14,
   wave: 0.16, waveFreq: 2.3, irregular: 0.13, blunt: 0.9, wpos: 0.5, shape: 0.9, base: 0.16,
 }, x || {});
 
@@ -50,7 +50,7 @@ export class Bouquet {
 
     // Wilted flower: petals hang down and close into a crumpled bell.
     const wp = (phi, L, W) => ({
-      phi, L, W, lift: 62, rise: 0.05, recurve: -0.05, tipCurl: -0.2, groove: 0.12, cup: 0.35,
+      phi, L, W, lift: 62, rise: 0.05, recurve: -0.05, tipCurl: -0.2, fold: 0.12, groove: 0.12, cup: 0.35,
       wave: 0.3, waveFreq: 3.2, irregular: 0.25, crumple: 0.35, blunt: 0.2, wpos: 0.5, twist: 0.4,
     });
     f.W = new Flower({
@@ -63,7 +63,7 @@ export class Bouquet {
 
     const leaf = (seed, phi, L, W) => new Flower({
       kind: 'leaf', seed, pos: [0, 0, -30], facing: [0, 0.15, 1], sway: 1.2,
-      petals: [{ phi, L, W, lift: -5, rise: 0.08, recurve: 0.18, tipCurl: 0.1, groove: 0.3, cup: -0.15, wave: 0.04, irregular: 0.04, twist: 0.7, blunt: 0, wpos: 0.38, shape: 1, base: 0.2 }],
+      petals: [{ phi, L, W, lift: -5, rise: 0.08, recurve: 0.18, tipCurl: 0.1, fold: 0.45, groove: 0.2, cup: -0.1, wave: 0.04, irregular: 0.04, twist: 0.7, blunt: 0, wpos: 0.38, shape: 1, base: 0.2 }],
       fibers: { density: 0.35, len: 0.6, tint: [0.8, 1, 0.8] },
     }, quality);
     f.leaf1 = leaf(71, 158, 165, 44);

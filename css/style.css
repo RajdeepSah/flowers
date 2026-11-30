@@ -23,7 +23,7 @@ html, body {
 
 #scene.grabbing { cursor: grabbing; }
 
-#hint {
+#hint, #loading {
   position: fixed;
   left: 0;
   right: 0;
@@ -38,7 +38,13 @@ html, body {
   transition: opacity 1.2s ease;
 }
 
-#hint.show { opacity: 1; }
+#hint.show, #loading.show { opacity: 1; }
+
+#loading {
+  top: 50%;
+  bottom: auto;
+  z-index: 2;
+}
 
 #fade {
   position: fixed;
