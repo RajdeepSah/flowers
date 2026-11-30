@@ -5,7 +5,7 @@ Update this file after every phase.
 | Phase | Status |
 |------|--------|
 | 1. Setup | ✅ done |
-| 2. Petal painter | ⬜ todo |
+| 2. Petal painter | ✅ done |
 | 3. Bouquet | ⬜ todo |
 | 4. Animation | ⬜ todo |
 | 5. Touch | ⬜ todo |
