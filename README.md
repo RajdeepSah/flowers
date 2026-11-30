@@ -1,49 +1,67 @@
 # Lilies
 
-An animated, touch-friendly bouquet of crimson lilies drawn live on a
-`<canvas>`. Built with plain HTML, CSS and JavaScript — no libraries.
+A realistic, touch-friendly 3D bouquet of crimson lilies on a black
+background, rendered live in the browser with **Three.js (WebGL)**.
+
+Every petal is a curved 3D surface with natural curl, rolled and ruffled
+irregular edges, soft shadows, velvet sheen and procedurally painted textures
+(spots, papillae, veins, mottling, grain, bump maps), with fine white fibers
+along the edges. Nothing is a photo — it is all generated in code.
 
 ## Run it
 - Double-click `index.html`, **or**
 - serve the folder: `python3 -m http.server 8000` → open http://localhost:8000
 
-Works in Safari (iPhone/iPad/Mac) and Chrome.
+Works in Safari 15+ (iPhone/iPad/Mac) and Chrome.
 
 ### Open it on your phone (GitHub Pages)
 1. Merge this branch into `main`.
 2. GitHub repo → **Settings → Pages** → Source: *Deploy from a branch* →
    Branch: `main`, folder `/ (root)` → Save.
-3. After a minute open `https://<your-username>.github.io/flowers/` in Safari or Chrome.
+3. After a minute open `https://<your-username>.github.io/flowers/`.
+
+## Touch
+- **Drag** a flower – it follows your finger, turns in 3D and springs back
+- **Tap** a flower – it blooms with a glow and releases pollen
+- **Swipe** across – wind ruffles the petals and threads
+- **Tap empty space** – a gust ripples through
+- Two fingers can drag two flowers at once
+
+## Develop
+```
+npm install          # once: three + esbuild
+npm run build        # bundle src/ -> dist/app.js (commit dist/app.js)
+npm run watch        # rebuild on every save
+```
+`index.html` only loads `dist/app.js`, so the site needs no build tools to view.
+
+URL options for debugging: `?focus=A` (close-up of a flower: A, B, C, W, bud),
+`?bloom=0`, `?shadows=0`, `?dpr=1`, `?msaa=0`, `?adaptive=0`.
 
 ## Test
 ```
 npm i -D playwright && npx playwright install chromium   # once
-node tests/smoke.js
+npm test                                                 # 13 browser checks
+node tests/compare.js ref.png out.png                    # side by side with a video frame
 ```
-
-## Touch
-- **Drag** a flower – it bends and springs back
-- **Tap** a flower – it blooms and releases pollen
-- **Swipe** across – wind ruffles the petals
-- **Tap empty space** – a gust ripples through
 
 ## Files
 ```
-index.html      page
-css/style.css   styles
-js/utils.js     math, random, noise
-js/petal.js     paints petal / bud / leaf images
-js/lily.js      one flower: petals, stamens, springs
-js/bouquet.js   layout: flowers, stems, leaves, threads
-js/input.js     mouse + touch handling
-js/main.js      start-up and animation loop
-tests/smoke.js  automated browser test
-tests/petals.html  preview of single petals
-docs/           plan and progress
+index.html          page (loads dist/app.js)
+css/style.css       styles
+src/main.js         renderer, lights, camera, bloom, loop, auto quality
+src/bouquet.js      layout: flowers, bud, leaves, stems, threads
+src/flower.js       3D flower: petals on hinges, stamens, springs
+src/petal.js        petal surface shape + edge fibers
+src/textures.js     painted petal / bud / stem / anther textures
+src/parts.js        bud, tube stems, thread streaks, pollen
+src/input.js        mouse + touch (raycasting)
+src/util.js         random, noise, math
+dist/app.js         built bundle (generated)
+tests/smoke.js      automated browser test
+tests/compare.js    render vs reference image
+.claude/skills/     "compare-to-video" skill for future sessions
+docs/               plan and progress
 ```
-
-## Docs
-- `docs/PLAN.md` – the phases
-- `docs/PROGRESS.md` – what is done and what is next
 
 Author: Rajdeep Sah

@@ -249,10 +249,16 @@ function paintPetal(shape, palName, rnd, TW, TH) {
   const grain = pal.grain || 8;
   const img = ctx.getImageData(0, 0, TW, TH), d = img.data;
   const bimg = bx.getImageData(0, 0, TW, TH), bd = bimg.data;
+  // low-frequency part on a coarse 4x4 grid (much faster than per pixel)
+  const gw = (TW >> 2) + 2;
+  const coarse = new Float32Array(gw * ((TH >> 2) + 2));
+  for (let gy = 0; gy < (TH >> 2) + 2; gy++) {
+    for (let gx = 0; gx < gw; gx++) coarse[gy * gw + gx] = (fbm2(gx * 0.18 + sd, gy * 0.36, 2) - 0.5) * grain * 2.2;
+  }
   for (let y = 0; y < TH; y++) {
     for (let x = 0; x < TW; x++) {
       const i = (y * TW + x) * 4;
-      const lo = (fbm2(x * 0.045 + sd, y * 0.09, 2) - 0.5) * grain * 2.2;
+      const lo = coarse[(y >> 2) * gw + (x >> 2)];
       const hi = (rnd() - 0.5) * grain;
       d[i] = clamp(d[i] + lo + hi, 0, 255);
       d[i + 1] = clamp(d[i + 1] + (lo + hi) * 0.6, 0, 255);

@@ -19,16 +19,27 @@ const quality = {
   segU: mobile ? 36 : 44,
   segV: mobile ? 12 : 14,
   shadow: mobile ? 1024 : 2048,
-  maxDpr: mobile ? 2 : 2,
+  maxDpr: params.has('dpr') ? +params.get('dpr') : 2,
   bloom: params.get('bloom') !== '0',
+  shadows: params.get('shadows') !== '0',
+  msaa: params.has('msaa') ? +params.get('msaa') : 4,
+  adaptive: params.get('adaptive') !== '0',
 };
 
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+} catch (err) {
+  hint.textContent = 'this page needs WebGL — please update your browser';
+  hint.classList.add('show');
+  fade.classList.add('gone');
+  throw err;
+}
 renderer.setClearColor(0x000000, 1);
 renderer.toneMapping = THREE.NeutralToneMapping;
 renderer.toneMappingExposure = 1.0;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.shadowMap.enabled = true;
+renderer.shadowMap.enabled = quality.shadows;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const scene = new THREE.Scene();
@@ -65,7 +76,7 @@ const input = new Input(canvas, camera, bouquet);
 // ---- Post effects: MSAA render target + soft bloom for the glowing fibers ----
 let composer, bloom;
 function buildComposer(w, h, pr) {
-  const rt = new THREE.WebGLRenderTarget(w * pr, h * pr, { type: THREE.HalfFloatType, samples: 4 });
+  const rt = new THREE.WebGLRenderTarget(w * pr, h * pr, { type: THREE.HalfFloatType, samples: quality.msaa });
   composer = new EffectComposer(renderer, rt);
   composer.setPixelRatio(pr);
   composer.setSize(w, h);
@@ -77,6 +88,7 @@ function buildComposer(w, h, pr) {
 }
 
 let pr = Math.min(window.devicePixelRatio || 1, quality.maxDpr);
+if (params.has('dpr')) pr = quality.maxDpr;
 function resize() {
   const w = window.innerWidth, h = window.innerHeight;
   renderer.setPixelRatio(pr);
@@ -110,7 +122,7 @@ requestAnimationFrame(() => fade.classList.add('gone'));
 // ---- Loop ----
 let last = performance.now(), t = 0;
 const STEP = 1 / 60;
-let perfFrames = 0, perfTime = 0, perfChecked = false;
+let perfFrames = 0, perfTime = 0, perfLevel = 0;
 
 function frame(now) {
   const dt = clamp((now - last) / 1000, 0, 0.05);
@@ -125,23 +137,40 @@ function frame(now) {
   }
   composer.render();
 
-  // If the device struggles, drop to lighter settings once.
-  if (!perfChecked && t > 1.5) {
+  // If the device struggles, step down quality (twice at most).
+  if (quality.adaptive && perfLevel < 2 && t > 1.5) {
     perfFrames++;
     perfTime += dt;
     if (perfFrames >= 90) {
-      perfChecked = true;
       const avg = perfTime / perfFrames;
-      if (avg > 1 / 32) {
-        pr = Math.max(1, pr * 0.75);
-        bloom.enabled = false;
-        quality.bloom = false;
+      perfFrames = 0;
+      perfTime = 0;
+      if (avg > 1 / 34) {
+        perfLevel++;
+        if (perfLevel === 1) { pr = Math.max(1, pr * 0.75); quality.bloom = false; }
+        else { pr = Math.max(0.75, pr * 0.8); quality.msaa = 0; key.shadow.mapSize.set(512, 512); key.shadow.map?.dispose(); key.shadow.map = null; }
         resize();
-      }
+      } else perfLevel = 2; // fast enough, stop checking
     }
   }
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 
-window.app = { bouquet, input, camera, renderer, scene, quality, smooth };
+// Handy for tests / debugging.
+window.app = {
+  bouquet, input, camera, renderer, scene, quality, smooth,
+  render: () => composer.render(),
+  // fraction of non-black pixels (renders a frame and reads it back)
+  litFraction() {
+    composer.render();
+    const c = document.createElement('canvas');
+    c.width = 200; c.height = Math.round((200 * canvas.height) / canvas.width);
+    const x = c.getContext('2d');
+    x.drawImage(canvas, 0, 0, c.width, c.height);
+    const d = x.getImageData(0, 0, c.width, c.height).data;
+    let n = 0;
+    for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] > 60) n++;
+    return n / (d.length / 4);
+  },
+};

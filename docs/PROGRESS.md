@@ -4,37 +4,42 @@ Update this file after every phase.
 
 | Phase | Status |
 |------|--------|
-| 1. Setup | ✅ done |
-| 2. Petal painter | ✅ done |
-| 3. Bouquet | ✅ done |
-| 4. Animation | ✅ done (sway, flutter, breathing, thread shimmer) |
-| 5. Touch | ✅ done (drag, tap bloom + pollen, gust ripple, multi-touch) |
-| 6. Polish & test | ✅ done (phone fit, perf, reduced motion, automated test) |
+| 1–6. Version 1 (2D canvas) | ✅ done (replaced) |
+| 7. Tooling (npm, Three.js, esbuild) | ✅ done |
+| 8. 3D petals | ✅ done |
+| 9. Materials & textures | ✅ done |
+| 10. Lighting, shadows, bloom | ✅ done |
+| 11. Fibers | ✅ done |
+| 12. Scene parts (stamens, bud, wilted, stems, leaves, threads) | ✅ done |
+| 13. Touch in 3D | ✅ done |
+| 14. Quality fallback, tests, skill, docs | ✅ done |
 
-**Status: website complete.** All 13 automated checks pass (`node tests/smoke.js`).
+**Status: version 2 complete.** `npm test` → all 13 checks pass.
 
 ## What was tested
-- Desktop 1280×900 and iPhone 13 emulation (touch events)
-- Drawing, self-sway, mouse drag + spring back, touch drag, tap bloom,
-  tap-empty ripple, two-finger drag, no horizontal scroll, no JS errors, frame rate
+- Desktop 1280×900 and iPhone 13 emulation (real touch events)
+- WebGL draws, self-sway, mouse drag + spring back, touch drag, tap bloom +
+  pollen, tap-empty ripple, two-finger drag, no horizontal scroll, no errors
+- Visual comparison against a frame of the video (`tests/compare.js`)
+- Note: headless Chrome renders WebGL in software (slow), so the test uses
+  light settings. Real phones use the GPU; the page lowers its own quality
+  automatically if a device is too slow.
 
 ## How it works (short)
-- `petal.js` paints every petal once into an offscreen canvas (gradient,
-  rim glow, stripe, mottling, spots, hairs). Re-painted only when the screen size changes a lot.
-- `lily.js` places those images around a centre and runs springs for
-  sway / flutter / bloom / grab.
-- `bouquet.js` holds the layout (design space 1050×1200), stems, threads, pollen.
-- `input.js` turns pointer events into forces. `main.js` runs the loop.
+- `petal.js` builds each petal as a bent 3D grid from a few numbers
+  (length, width, rise, recurve, groove, cup, wave, twist, irregular edges).
+- `textures.js` paints the petal colour + bump images in the petal's own
+  (along, across) space, so spots and margins follow the shape.
+- `flower.js` puts petals on hinges around the flower axis, adds stamens,
+  and runs springs for wind / drag / bloom. Dragging also turns the flower in 3D.
+- `parts.js` rebuilds the stem tubes every frame so they follow the flowers.
+- `main.js` sets up lights, shadows, MSAA, bloom and the loop.
 
-## Tuning tips
-- Flower positions / petal angles / sizes: `buildFlowers()` in `js/bouquet.js`
-- Colours, hair density, spots: `F.PALETTES` in `js/petal.js`
-- Sway strength: `sway` per flower, spring numbers in `Flower.update()`
-- Petal preview page: open `tests/petals.html`
+## Notes for the next session
+- Read `docs/PLAN.md` and this file. Run `npm install`, `npm run build`, `npm test`.
+- After changing anything in `src/`, run `npm run build` and commit `dist/app.js`.
+- Use the `compare-to-video` skill (`.claude/skills/`) to check the look.
 
 ## Possible next ideas (optional)
 - Host on GitHub Pages (see README)
-- Sound on tap, or device-tilt wind (needs an iOS permission prompt)
-
-## Notes for the next session
-- Read `docs/PLAN.md` and this file, run `node tests/smoke.js`, then continue.
+- Device-tilt wind (needs an iOS permission prompt)
