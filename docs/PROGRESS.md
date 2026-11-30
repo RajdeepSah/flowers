@@ -6,8 +6,8 @@ Update this file after every phase.
 |------|--------|
 | 1. Setup | ✅ done |
 | 2. Petal painter | ✅ done |
-| 3. Bouquet | ⬜ todo |
-| 4. Animation | ⬜ todo |
+| 3. Bouquet | ✅ done |
+| 4. Animation | ✅ done (sway, flutter, breathing, threads) |
 | 5. Touch | ⬜ todo |
 | 6. Polish & test | ⬜ todo |
 

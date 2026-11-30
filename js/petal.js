@@ -10,12 +10,13 @@
       rim: '255,212,228',
       rimStrength: 1,
       hair: '255,236,244',
-      hairDensity: 1,
-      glow: 'rgba(255,165,205,0.55)',
+      hairDensity: 1.5,
+      glow: 'rgba(255,165,205,0.6)',
       vein: '110,0,38',
-      fold: 0.2,
+      fold: 0.28,
+      baseShade: '70,0,25',
       spots: [
-        { c: '88,0,26', n: 9, r: [0.5, 3.6], t: [0.06, 0.8] },
+        { c: '88,0,26', n: 8, r: [0.5, 3.0], t: [0.06, 0.8] },
         { c: '235,120,40', n: 0.8, r: [0.4, 1.3], t: [0.03, 0.3], mid: true },
       ],
     },
@@ -177,8 +178,17 @@
     ctx.fillStyle = `rgba(40,0,15,${pal.fold})`;
     ctx.fill();
 
+    // Deeper colour near the base of the petal.
+    if (pal.baseShade) {
+      const bg = ctx.createLinearGradient(0, 0, L * 0.35, 0);
+      bg.addColorStop(0, `rgba(${pal.baseShade},0.5)`);
+      bg.addColorStop(1, `rgba(${pal.baseShade},0)`);
+      ctx.fillStyle = bg;
+      ctx.fillRect(-5, -W, L * 0.4, W * 2);
+    }
+
     // Light sheen on the other half.
-    ctx.globalAlpha = 0.12;
+    ctx.globalAlpha = 0.16;
     ctx.strokeStyle = '#ffffff';
     ctx.lineWidth = W * 0.12;
     strokeCenter(ctx, center, 0.15, 0.85, 0.45);
@@ -247,7 +257,7 @@
     }
 
     // Glowing pale rim (inside half of the stroke shows because of the clip).
-    const rimLayers = [[13, 0.16], [7, 0.3], [3.2, 0.55], [1.3, 0.85]];
+    const rimLayers = [[16, 0.14], [8, 0.3], [3.6, 0.55], [1.4, 0.9]];
     for (const [lw, a] of rimLayers) {
       ctx.strokeStyle = `rgba(${pal.rim},${a * pal.rimStrength})`;
       ctx.lineWidth = lw;
@@ -278,7 +288,7 @@
         nx += a.c.tx * tipBlend;
         ny += a.c.ty * tipBlend;
         const ang = Math.atan2(ny, nx) + (rnd() - 0.5) * 1.4;
-        let len = 1.8 + Math.pow(rnd(), 2) * 7;
+        let len = 2 + Math.pow(rnd(), 2) * 8;
         if (rnd() < 0.05) len = 10 + rnd() * 13;
         const dx = Math.cos(ang);
         const dy = Math.sin(ang);
