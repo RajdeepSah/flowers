@@ -8,7 +8,7 @@ Update this file after every phase.
 | 2. Petal painter | ✅ done |
 | 3. Bouquet | ✅ done |
 | 4. Animation | ✅ done (sway, flutter, breathing, threads) |
-| 5. Touch | ⬜ todo |
+| 5. Touch | ✅ done (drag, tap bloom, gust, multi-touch) |
 | 6. Polish & test | ⬜ todo |
 
 ## Notes for the next session

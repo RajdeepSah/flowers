@@ -1,7 +1,7 @@
 // The layout of the whole picture (matches the reference video).
 // Design space is 1050 x 1200 units; main.js scales it to fit the screen.
 (function (F) {
-  F.DESIGN = { w: 1050, h: 1200 };
+  F.DESIGN = { w: 1050, h: 1200, box: { x: 125, y: 15, w: 895, h: 1185 } };
 
   // Petal shorthand: angle (deg, 0 = right, 90 = down), length, width, extras.
   const WIDEN = { lily: 1.5, wilted: 1.35, bud: 1, leaf: 1 };
@@ -210,20 +210,26 @@
       this.ripples = [];
       this.pollen = [];
       const main = new Stem({ from: [595, 1210], to: f.bud, c1: [600, 900], c2: [640, 450], w: 16 }, 1);
+      // Stem keeps going down off the bottom of the screen.
+      const root = new Stem({ from: [590, 2000], to: { x: 595, y: 1210, cx: 595, cy: 1210 }, c1: [592, 1750], c2: [594, 1450], w: 17 }, 6);
+      root.width = () => 17;
+      root.dots = root.dots.concat(new Stem({ w: 17 * 1.5 }, 7).dots);
       this.stems = [
+        root,
         main,
         new Stem({ from: { stem: main, t: 0.12 }, to: f.C, c1: [560, 980], c2: [480, 900], w: 13 }, 2),
         new Stem({ from: { stem: main, t: 0.2 }, to: f.W, c1: [640, 900], c2: [720, 800], w: 11 }, 3),
         new Stem({ from: { stem: main, t: 0.28 }, to: f.B, c1: [660, 760], c2: [760, 640], w: 13 }, 4),
         new Stem({ from: { stem: main, t: 0.55 }, to: f.A, c1: [560, 560], c2: [470, 420], w: 13 }, 5),
       ];
+      this.stemA = this.stems[5];
       // Order matters: first drawn = furthest back.
       this.back = [f.leaf2, f.leaf1, f.bud];
       this.front = [f.W, f.C, f.A, f.B];
       this.flowers = [f.B, f.A, f.C, f.W, f.bud, f.leaf1, f.leaf2]; // hit-test order (front first)
       // Leaves ride on their stems.
       this.attach = [
-        [f.leaf1, { stem: this.stems[4], t: 0.15 }],
+        [f.leaf1, { stem: this.stemA, t: 0.15 }],
         [f.leaf2, { stem: main, t: 0.1 }],
       ];
     }

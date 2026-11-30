@@ -18,9 +18,11 @@
     view.dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.round(W * view.dpr);
     canvas.height = Math.round(H * view.dpr);
-    view.s = Math.min(W / D.w, H / D.h) * 0.96;
-    view.ox = (W - D.w * view.s) / 2;
-    view.oy = (H - D.h * view.s) / 2;
+    // Fit the bouquet's content box to the screen and centre it.
+    const b = D.box;
+    view.s = Math.min(W / b.w, H / b.h) * 0.96;
+    view.ox = (W - b.w * view.s) / 2 - b.x * view.s;
+    view.oy = (H - b.h * view.s) / 2 - b.y * view.s;
     const want = view.s * view.dpr;
     if (!view.baked) bake(want);
     else if (Math.abs(want / view.baked - 1) > 0.12) {
