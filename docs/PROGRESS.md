@@ -13,8 +13,15 @@ Update this file after every phase.
 | 12. Scene parts (stamens, bud, wilted, stems, leaves, threads) | ✅ done |
 | 13. Touch in 3D | ✅ done |
 | 14. Quality fallback, tests, skill, docs | ✅ done |
+| 15. V-fold petals + soft bending | ✅ done |
+| 16. Realistic Stargazer textures + gloss map | ✅ done |
+| 17. Light through petals (translucency) | ✅ done |
+| 18. Realistic stamens, anthers, pollen | ✅ done |
+| 19. Film grain, vignette, colour balance | ✅ done |
+| 20. Wilted flower reshaped | ✅ done |
+| 21. Faster start-up + loading message | ✅ done |
 
-**Status: version 2 complete.** `npm test` → all 13 checks pass.
+**Status: version 3 complete.** `npm test` → all 13 checks pass.
 
 ## What was tested
 - Desktop 1280×900 and iPhone 13 emulation (real touch events)
@@ -33,7 +40,11 @@ Update this file after every phase.
 - `flower.js` puts petals on hinges around the flower axis, adds stamens,
   and runs springs for wind / drag / bloom. Dragging also turns the flower in 3D.
 - `parts.js` rebuilds the stem tubes every frame so they follow the flowers.
-- `main.js` sets up lights, shadows, MSAA, bloom and the loop.
+- `shading.js` adds two shader tweaks to the materials: light through the
+  petals (translucency) and soft bending (flex).
+- `main.js` sets up lights, shadows, MSAA, bloom, film finish and the loop.
+- Start-up paints ~60 textures in code (about 1–2 s on a phone); a
+  "blooming…" message shows meanwhile.
 
 ## Notes for the next session
 - Read `docs/PLAN.md` and this file. Run `npm install`, `npm run build`, `npm test`.

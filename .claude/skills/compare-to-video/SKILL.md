@@ -28,6 +28,8 @@ Always rebuild before rendering.
 - Colours, spots, veins, margins, grain: `PAL` in `src/textures.js`
 - Lights, tone mapping, bloom, quality: `src/main.js`
 - Materials (sheen, roughness, bump): `src/flower.js`
+- Light through petals / petal bending: `src/shading.js`
+- `--focus W` centres on the wilted flower's stem joint; the bell hangs below it
 
 ## Notes
 - Headless Chrome renders WebGL in software, so it is slow (2–10 fps).

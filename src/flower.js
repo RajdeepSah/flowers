@@ -315,7 +315,7 @@ export class Flower extends Swayer {
       p.spin.rotation.z = p.phi + p.fl * 0.25;
       const sc = 1 + open * 0.06;
       p.hinge.scale.setScalar(sc);
-      const e = (this.kind === 'wilted' ? 0.12 : 0.03) + this.glow * 0.45;
+      const e = (this.kind === 'wilted' ? 0.07 : 0.03) + this.glow * 0.45;
       p.front.emissiveIntensity = e;
       p.back.emissiveIntensity = e;
     }

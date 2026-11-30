@@ -3,10 +3,12 @@
 A realistic, touch-friendly 3D bouquet of crimson lilies on a black
 background, rendered live in the browser with **Three.js (WebGL)**.
 
-Every petal is a curved 3D surface with natural curl, rolled and ruffled
-irregular edges, soft shadows, velvet sheen and procedurally painted textures
-(spots, papillae, veins, mottling, grain, bump maps), with fine white fibers
-along the edges. Nothing is a photo — it is all generated in code.
+Every petal is a curved 3D surface with natural curl, a fold along the
+midrib, rolled and ruffled irregular edges, soft shadows, velvet sheen, light
+glowing through its thin edges, and procedurally painted textures (fine
+speckles, vein spots, glossy papillae, nectary ray, pollen dust, veins,
+grain, bump and gloss maps), with fine white fibers along the edges.
+Petals bend softly in the wind. Nothing is a photo — it is all generated in code.
 
 ## Run it
 - Double-click `index.html`, **or**
@@ -49,7 +51,8 @@ node tests/compare.js ref.png out.png                    # side by side with a v
 ```
 index.html          page (loads dist/app.js)
 css/style.css       styles
-src/main.js         renderer, lights, camera, bloom, loop, auto quality
+src/main.js         renderer, lights, camera, bloom, film finish, loop, auto quality
+src/shading.js      shader tweaks: light through petals, soft bending
 src/bouquet.js      layout: flowers, bud, leaves, stems, threads
 src/flower.js       3D flower: petals on hinges, stamens, springs
 src/petal.js        petal surface shape + edge fibers

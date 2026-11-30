@@ -25,3 +25,19 @@ Looked flat and illustrated, so it was replaced by version 2
 13. **Touch** – raycast picking, drag turns flowers in 3D, tap bloom, gusts.
 14. **Quality & test** – auto quality fallback, WebGL error message,
     13-check browser test, compare-to-video skill, docs.
+
+## Version 3 (more realism) — done
+15. **Petal shape** – V-fold along the midrib (one half lit, one in shade),
+    soft bending of petals in the vertex shader (flex) instead of stiff swinging.
+16. **Textures** – Stargazer-style pattern: dense fine speckles gathered toward
+    the centre, elongated spots along the veins, narrow bright nectary ray,
+    green heart, glossy papillae, pollen dust, wider soft white edges,
+    per-petal colour variation; gloss (roughness) map packed with the bump map;
+    sharper textures on desktop (768 px).
+17. **Light through petals** – translucency shader: thin edges glow when lit from behind.
+18. **Stamens** – tapered, curved filaments (pale to yellow-green), grooved
+    anthers with loose pollen grains, glossy sticky stigma.
+19. **Finish** – fine film grain on lit areas (black stays black), gentle
+    vignette, calmer bloom, magenta-crimson colour balance.
+20. **Wilted flower** – closed hanging bell, yellow-green with dusky mauve edges.
+21. **Start-up** – faster texture painting, "blooming…" message while building.
