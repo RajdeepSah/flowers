@@ -48,17 +48,6 @@ export class Bouquet {
       fibers: { density: 1.7 },
     }, quality);
 
-    // Wilted flower: petals hang down and close into a crumpled bell.
-    const wp = (phi, L, W) => ({
-      phi, L, W, lift: 61, rise: 0.04, recurve: -0.08, tipCurl: -0.12, fold: 0.3, groove: 0.1, cup: 0.3,
-      wave: 0.12, waveFreq: 3.4, irregular: 0.22, crumple: 0.28, blunt: 0, wpos: 0.42, shape: 1.3, twist: 0.3,
-    });
-    f.W = new Flower({
-      kind: 'wilted', seed: 51, pos: [770, 745, -20], pivot: [745, 700], facing: [0.42, -0.85, 0.32], roll: 0, sway: 1.4, stiff: 0.8,
-      petals: [wp(-40, 300, 106), wp(15, 330, 112), wp(70, 300, 108), wp(140, 315, 104), wp(200, 290, 100)],
-      fibers: { density: 1.5, tint: [1, 0.92, 0.9] },
-    }, quality);
-
     f.bud = new Bud({ seed: 63, pos: [668, 178, -40], axis: [0.24, 0.97, 0.05], length: 185, girth: 44, sway: 1.6, stiff: 0.9 });
 
     const leaf = (seed, phi, L, W) => new Flower({
@@ -73,10 +62,9 @@ export class Bouquet {
     const main = new Stem({ from: V(595, 1210, -60), to: f.bud, back: -6, c1: V(600, 900, -60), c2: V(640, 450, -55), r0: 12, r1: 8, repeat: 9 });
     const root = new Stem({ from: V(588, 2100, -60), to: V(595, 1210, -60), c1: V(590, 1800, -60), c2: V(593, 1500, -60), r0: 12.5, r1: 12, repeat: 7 });
     const sC = new Stem({ from: { stem: main, t: 0.12 }, to: f.C, back: -40, c1: V(560, 980, -55), c2: V(480, 900, -45), r0: 9.5, r1: 7.5, repeat: 4 });
-    const sW = new Stem({ from: { stem: main, t: 0.2 }, to: f.W, back: 0, c1: V(640, 900, -55), c2: V(720, 800, -40), r0: 8, r1: 6, repeat: 3 });
     const sB = new Stem({ from: { stem: main, t: 0.28 }, to: f.B, back: -40, c1: V(660, 760, -55), c2: V(760, 640, -40), r0: 9.5, r1: 7.5, repeat: 4 });
     const sA = new Stem({ from: { stem: main, t: 0.55 }, to: f.A, back: -40, c1: V(560, 560, -55), c2: V(470, 420, -45), r0: 9.5, r1: 7.5, repeat: 4 });
-    this.stems = [main, root, sC, sW, sB, sA];
+    this.stems = [main, root, sC, sB, sA];
     f.leaf1.anchor = () => sA.at(0.16);
     f.leaf2.anchor = () => main.at(0.1);
 
@@ -90,7 +78,7 @@ export class Bouquet {
     this.pollen = new Pollen();
     this.ripples = [];
 
-    this.items = [f.B, f.A, f.C, f.W, f.bud, f.leaf1, f.leaf2]; // touch priority order
+    this.items = [f.B, f.A, f.C, f.bud, f.leaf1, f.leaf2]; // touch priority order
     for (const it of this.items) scene.add(it.group);
     for (const s of this.stems) scene.add(s.mesh);
     scene.add(this.threads.mesh, this.pollen.mesh);

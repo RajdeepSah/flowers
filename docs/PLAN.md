@@ -41,3 +41,6 @@ Looked flat and illustrated, so it was replaced by version 2
     vignette, calmer bloom, magenta-crimson colour balance.
 20. **Wilted flower** – closed hanging bell, yellow-green with dusky mauve edges.
 21. **Start-up** – faster texture painting, "blooming…" message while building.
+
+## Changes after version 3
+22. Removed the wilted (dead) flower and its stem at the owner's request. Nothing else changed.
