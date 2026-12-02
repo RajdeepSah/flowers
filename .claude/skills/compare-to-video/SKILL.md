@@ -17,7 +17,7 @@ Always rebuild before rendering.
 3. Side by side (left = video, right = site):
    `node tests/compare.js <scratch>/ref.png <scratch>/compare.png`
 4. Close-up of one flower (A = top-left, B = right, C = bottom-left,
-   W = wilted, bud): `node tests/compare.js <scratch>/ref.png <scratch>/zoom.png --focus A`
+   bud): `node tests/compare.js <scratch>/ref.png <scratch>/zoom.png --focus A`
 5. Open the PNGs with the Read tool and judge: petal width/shape, colour
    depth, shadows, fibers, stamen size, composition.
 6. Run `npm test` before committing.
@@ -29,7 +29,6 @@ Always rebuild before rendering.
 - Lights, tone mapping, bloom, quality: `src/main.js`
 - Materials (sheen, roughness, bump): `src/flower.js`
 - Light through petals / petal bending: `src/shading.js`
-- `--focus W` centres on the wilted flower's stem joint; the bell hangs below it
 
 ## Notes
 - Headless Chrome renders WebGL in software, so it is slow (2–10 fps).
