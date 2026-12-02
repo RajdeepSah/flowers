@@ -1,0 +1,5 @@
+node_modules/
+tests/phone.png
+*-render.png
+compare.png
+.DS_Store
