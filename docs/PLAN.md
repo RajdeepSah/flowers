@@ -44,3 +44,4 @@ Looked flat and illustrated, so it was replaced by version 2
 
 ## Changes after version 3
 22. Removed the wilted (dead) flower and its stem at the owner's request. Nothing else changed.
+23. iPhone wallpapers: `tools/make-wallpaper.js` renders a 1320×2868 still and a 3 s clip in capture mode; `tools/livephoto.py` tags a photo + video with a matching Apple content identifier and a still-image-time track so iPhone Photos sees one Live Photo.

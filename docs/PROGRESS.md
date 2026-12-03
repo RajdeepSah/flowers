@@ -21,6 +21,7 @@ Update this file after every phase.
 | 20. Wilted flower reshaped | ✅ done |
 | 21. Faster start-up + loading message | ✅ done |
 | 22. Wilted (dead) flower removed, as requested | ✅ done |
+| 23. iPhone wallpapers: still PNG + Live Photo pair + MP4 (`wallpaper/`) | ✅ done |
 
 **Status: version 3 complete.** `npm test` → all 13 checks pass.
 

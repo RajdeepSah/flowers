@@ -120,6 +120,8 @@ function resize() {
   let look = centre;
   const focus = params.get('focus'); // debug close-up, e.g. ?focus=A
   if (focus && bouquet && bouquet.f[focus]) { look = bouquet.f[focus].center.clone(); vh = 420; }
+  // ?wallpaper=1 : sit the bouquet lower so the iPhone lock-screen clock fits above it
+  if (params.has('wallpaper')) { look = centre.clone(); look.y += vh * (+params.get('wallpaper') > 0 && params.get('wallpaper') !== '1' ? +params.get('wallpaper') : 0.085); }
   const dist = vh / 2 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
   camera.position.set(look.x, look.y, dist);
   camera.lookAt(look);
@@ -176,6 +178,13 @@ function start() {
   window.addEventListener('orientationchange', () => setTimeout(resize, 200));
   resize();
   composer.render(); // compile shaders before the fade-in
+  window.app = makeDebugApi();
+  if (params.has('capture')) {
+    // Capture mode (used to make wallpapers/videos): no live loop, no text;
+    // frames are advanced exactly with app.advance(seconds).
+    for (const el of [loading, fade, hint]) el.style.display = 'none';
+    return;
+  }
   last = performance.now();
   requestAnimationFrame(frame);
   loading.classList.remove('show');
@@ -185,7 +194,6 @@ function start() {
   setTimeout(() => hint.classList.add('show'), 2000);
   setTimeout(hideHint, 7000);
   input.onFirst = hideHint;
-  window.app = makeDebugApi();
 }
 resize();
 loading.classList.add('show');
@@ -197,6 +205,21 @@ else window.addEventListener('load', () => setTimeout(start, 50));
 const makeDebugApi = () => ({
   bouquet, input, camera, renderer, scene, quality, smooth,
   render: () => composer.render(),
+  // step the animation by exactly `sec` seconds, then draw one frame
+  advance(sec) {
+    let left = sec;
+    while (left > 1e-6) {
+      const h = Math.min(STEP, left);
+      t += h;
+      input.step(h, t);
+      bouquet.update(h, t, 0, []);
+      left -= h;
+    }
+    finish.uniforms.uTime.value = t;
+    composer.render();
+    return t;
+  },
+  gust: (x, y) => input.gustAt(x, y),
   // fraction of non-black pixels (renders a frame and reads it back)
   litFraction() {
     composer.render();
