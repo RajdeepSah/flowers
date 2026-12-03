@@ -22,6 +22,14 @@ Works in Safari 15+ (iPhone/iPad/Mac) and Chrome.
    Branch: `main`, folder `/ (root)` → Save.
 3. After a minute open `https://<your-username>.github.io/flowers/`.
 
+## Touchable Home Screen app (iPhone)
+iPhone wallpapers can't react to touch (Apple doesn't allow it), so the
+site can be installed as a full-screen **Home Screen app** instead:
+1. Open the site in **Safari** (GitHub Pages: `https://rajdeepsah.github.io/flowers/`).
+2. Tap **Share → Add to Home Screen → Add**.
+3. Open the **Lilies** icon: black full screen, no browser bars, touchable
+   bouquet. It also works offline (`sw.js` keeps a copy on the phone).
+
 ## iPhone wallpaper
 Ready-made wallpapers are in `wallpaper/` — a still image and a moving
 **Live Photo** for the Lock Screen. See `wallpaper/README.md` for the steps.
@@ -72,6 +80,9 @@ tests/compare.js    render vs reference image
 tools/make-wallpaper.js  renders iPhone wallpapers (still + Live Photo)
 tools/livephoto.py  tags a photo + video as an Apple Live Photo pair
 wallpaper/          ready-made iPhone wallpapers
+manifest.webmanifest  Home Screen app settings (name, icon, full screen)
+sw.js               offline copy for the Home Screen app
+icons/              app icons (made by tools/make-icons.js)
 .claude/skills/     "compare-to-video" skill for future sessions
 docs/               plan and progress
 ```

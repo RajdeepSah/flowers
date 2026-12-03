@@ -30,3 +30,8 @@ choose `lilies-live.mp4`, save it as a Live Photo, then follow step 3–4.
 ## Make them again
 `node tools/make-wallpaper.js` (needs Playwright, ffmpeg, Python + Pillow).
 The Live Photo tagging is done by `tools/livephoto.py`.
+
+## Want it to react to touch?
+iOS does not allow touch-interactive wallpapers. The closest thing is the
+**Home Screen app**: open the site in Safari → Share → **Add to Home Screen**.
+It opens full screen and the flowers react to your touch (see the main README).

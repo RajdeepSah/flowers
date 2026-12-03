@@ -34,6 +34,13 @@ const fade = document.getElementById('fade');
 
 const mobile = (navigator.maxTouchPoints || 0) > 0 && Math.min(screen.width, screen.height) < 900;
 const params = new URLSearchParams(location.search);
+
+// Home Screen app ("Add to Home Screen" in Safari): opened full screen without browser bars.
+const standalone = navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+// Keep an offline copy on the phone (only possible on https / localhost, not file://).
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
 const quality = {
   texSize: mobile ? 512 : 768,
   segU: mobile ? 36 : 44,
@@ -191,7 +198,12 @@ function start() {
   requestAnimationFrame(() => fade.classList.add('gone'));
   // Hint: show once, hide after a few seconds or on first touch.
   const hideHint = () => hint.classList.remove('show');
-  setTimeout(() => hint.classList.add('show'), 2000);
+  // As a Home Screen app, show the hint only on the very first launch.
+  let skipHint = false;
+  if (standalone) {
+    try { skipHint = localStorage.getItem('lilies-hint') === '1'; localStorage.setItem('lilies-hint', '1'); } catch (_) {}
+  }
+  if (!skipHint) setTimeout(() => hint.classList.add('show'), 2000);
   setTimeout(hideHint, 7000);
   input.onFirst = hideHint;
 }
