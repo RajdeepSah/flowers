@@ -22,6 +22,24 @@ Works in Safari 15+ (iPhone/iPad/Mac) and Chrome.
    Branch: `main`, folder `/ (root)` → Save.
 3. After a minute open `https://<your-username>.github.io/flowers/`.
 
+## Sunflower version
+A second, separate site in `sunflower/`: a photoreal sunflower bouquet (real
+generated footage) with touch effects — see `sunflower/README.md`.
+Published at `https://rajdeepsah.github.io/flowers/sunflower/`.
+
+## Touchable Home Screen app (iPhone)
+iPhone wallpapers can't react to touch (Apple doesn't allow it), so the
+site can be installed as a full-screen **Home Screen app** instead:
+1. Open the site in **Safari** (GitHub Pages: `https://rajdeepsah.github.io/flowers/`).
+2. Tap **Share → Add to Home Screen → Add**.
+3. Open the **Lilies** icon: black full screen, no browser bars, touchable
+   bouquet. It also works offline (`sw.js` keeps a copy on the phone).
+
+## iPhone wallpaper
+Ready-made wallpapers are in `wallpaper/` — a still image and a moving
+**Live Photo** for the Lock Screen. See `wallpaper/README.md` for the steps.
+Rebuild them with `node tools/make-wallpaper.js`.
+
 ## Touch
 - **Drag** a flower – it follows your finger, turns in 3D and springs back
 - **Tap** a flower – it blooms with a glow and releases pollen
@@ -37,7 +55,8 @@ npm run watch        # rebuild on every save
 ```
 `index.html` only loads `dist/app.js`, so the site needs no build tools to view.
 
-URL options for debugging: `?focus=A` (close-up of a flower: A, B, C, W, bud),
+URL options for debugging: `?focus=A` (close-up of a flower: A, B, C, bud),
+`?wallpaper=1` (bouquet placed below the lock-screen clock), `?capture=1` (frame-by-frame rendering),
 `?bloom=0`, `?shadows=0`, `?dpr=1`, `?msaa=0`, `?adaptive=0`.
 
 ## Test
@@ -63,6 +82,15 @@ src/util.js         random, noise, math
 dist/app.js         built bundle (generated)
 tests/smoke.js      automated browser test
 tests/compare.js    render vs reference image
+tools/make-wallpaper.js  renders iPhone wallpapers (still + Live Photo)
+tools/livephoto.py  tags a photo + video as an Apple Live Photo pair
+wallpaper/          ready-made iPhone wallpapers
+manifest.webmanifest  Home Screen app settings (name, icon, full screen)
+sw.js               offline copy for the Home Screen app
+icons/              app icons (made by tools/make-icons.js)
+sunflower/          the sunflower site (index.html, app.js, assets/)
+tools/make-sunflower-media.sh  prepares the sunflower video, poster, icons
+tests/sunflower.js  browser test for the sunflower site
 .claude/skills/     "compare-to-video" skill for future sessions
 docs/               plan and progress
 ```

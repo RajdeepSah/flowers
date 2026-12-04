@@ -3,3 +3,4 @@ tests/phone.png
 *-render.png
 compare.png
 .DS_Store
+tests/sun-*.png

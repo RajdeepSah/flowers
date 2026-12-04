@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="A bouquet of sunflowers, for you.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Sunflowers">
+  <title>Sunflowers</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="assets/icon-192.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="preload" as="image" href="assets/poster.jpg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <video id="bouquet" muted playsinline loop autoplay preload="auto" poster="assets/poster.jpg" aria-hidden="true">
+    <source src="assets/bouquet.mp4" type="video/mp4">
+    <source src="assets/bouquet.webm" type="video/webm">
+  </video>
+  <canvas id="scene" aria-label="A bouquet of sunflowers. Touch, drag or tap the flowers."></canvas>
+  <div id="hint">touch the sunflowers</div>
+  <div id="veil"></div>
+  <script src="app.js"></script>
+</body>
+</html>

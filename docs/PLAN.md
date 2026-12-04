@@ -44,3 +44,14 @@ Looked flat and illustrated, so it was replaced by version 2
 
 ## Changes after version 3
 22. Removed the wilted (dead) flower and its stem at the owner's request. Nothing else changed.
+23. iPhone wallpapers: `tools/make-wallpaper.js` renders a 1320×2868 still and a 3 s clip in capture mode; `tools/livephoto.py` tags a photo + video with a matching Apple content identifier and a still-image-time track so iPhone Photos sees one Live Photo.
+24. Touch-interactive wallpapers are not possible on iOS, so the site became an installable Home Screen web app: `manifest.webmanifest`, `icons/`, full-bleed status bar, and `sw.js` for offline use (tested offline in Chromium).
+
+## Sunflower version (separate site in `sunflower/`)
+25. Approach chosen for realism: generated photoreal footage instead of 3D.
+    Hero photo (6 candidates, 2 models) → Kling 4.0 image-to-video with the same
+    first/last frame for a seamless 10 s loop (Gemini Omni Flash also tried).
+    WebGL layer on top keeps the interactions: drag bends + spring-back, bouquet
+    sway from the twine, tap = warm light + pollen + real falling petals,
+    tap empty space = breeze, hover light, light-rise intro. Poster-first loading,
+    plain-video fallback. 22-check browser test.
