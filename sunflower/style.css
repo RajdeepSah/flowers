@@ -1,0 +1,69 @@
+html, body {
+  margin: 0;
+  height: 100%;
+  background: #000;
+  overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The canvas draws the video with the touch effects on top. */
+#scene {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  display: block;
+  touch-action: none;
+  cursor: grab;
+}
+
+#scene.grabbing { cursor: grabbing; }
+
+/* The video itself stays hidden; it only feeds the canvas.
+   If WebGL is not available it is shown directly instead. */
+#bouquet {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  object-fit: contain;
+  object-position: 50% 100%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+body.no-webgl #bouquet { opacity: 1; }
+body.no-webgl #scene { display: none; }
+
+#hint {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: calc(28px + env(safe-area-inset-top));
+  text-align: center;
+  font: 300 13px/1 "Helvetica Neue", -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+  letter-spacing: 0.28em;
+  text-transform: lowercase;
+  color: rgba(255, 236, 190, 0.6);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.4s ease;
+}
+
+#hint.show { opacity: 1; }
+
+#veil {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  pointer-events: none;
+  transition: opacity 0.8s ease;
+}
+
+#veil.gone { opacity: 0; }

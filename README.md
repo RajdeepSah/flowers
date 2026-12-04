@@ -22,6 +22,11 @@ Works in Safari 15+ (iPhone/iPad/Mac) and Chrome.
    Branch: `main`, folder `/ (root)` → Save.
 3. After a minute open `https://<your-username>.github.io/flowers/`.
 
+## Sunflower version
+A second, separate site in `sunflower/`: a photoreal sunflower bouquet (real
+generated footage) with touch effects — see `sunflower/README.md`.
+Published at `https://rajdeepsah.github.io/flowers/sunflower/`.
+
 ## Touchable Home Screen app (iPhone)
 iPhone wallpapers can't react to touch (Apple doesn't allow it), so the
 site can be installed as a full-screen **Home Screen app** instead:
@@ -83,6 +88,9 @@ wallpaper/          ready-made iPhone wallpapers
 manifest.webmanifest  Home Screen app settings (name, icon, full screen)
 sw.js               offline copy for the Home Screen app
 icons/              app icons (made by tools/make-icons.js)
+sunflower/          the sunflower site (index.html, app.js, assets/)
+tools/make-sunflower-media.sh  prepares the sunflower video, poster, icons
+tests/sunflower.js  browser test for the sunflower site
 .claude/skills/     "compare-to-video" skill for future sessions
 docs/               plan and progress
 ```

@@ -23,6 +23,7 @@ Update this file after every phase.
 | 22. Wilted (dead) flower removed, as requested | ✅ done |
 | 23. iPhone wallpapers: still PNG + Live Photo pair + MP4 (`wallpaper/`) | ✅ done |
 | 24. Touchable Home Screen app: manifest, icons, offline service worker | ✅ done |
+| 25. Sunflower site (`sunflower/`): generated photoreal footage + WebGL touch effects | ✅ done |
 
 **Status: version 3 complete.** `npm test` → all 13 checks pass.
 
@@ -48,6 +49,12 @@ Update this file after every phase.
 - `main.js` sets up lights, shadows, MSAA, bloom, film finish and the loop.
 - Start-up paints ~60 textures in code (about 1–2 s on a phone); a
   "blooming…" message shows meanwhile.
+
+## Sunflower site
+- Lives in `sunflower/`, fully separate from the lily site (own HTML/JS/assets).
+- Test: `node tests/sunflower.js` (22 checks, desktop + phone).
+- How the footage was generated (models, prompts): `sunflower/README.md`.
+- The lily site's `sw.js` ignores `/sunflower/` and video range requests.
 
 ## Notes for the next session
 - Read `docs/PLAN.md` and this file. Run `npm install`, `npm run build`, `npm test`.
