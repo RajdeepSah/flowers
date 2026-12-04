@@ -29,6 +29,13 @@ window.CATALOG = {
     { id: 'noir', name: 'Noir', note: 'gold ribbon' },
     { id: 'none', name: 'Hand-tied', note: 'just twine' },
   ],
+  // what the bouquet lies on; shadow = strength of its cast shadow, pool = warm light around it
+  backdrops: [
+    { id: 'dark', name: 'Evening', note: 'warm & dark', shadow: 0.55, pool: 0.08 },
+    { id: 'linen', name: 'Linen', note: 'soft & natural', light: true, shadow: 0.3, pool: 0.05 },
+    { id: 'marble', name: 'Marble', note: 'clean & bright', light: true, shadow: 0.26, pool: 0.04 },
+    { id: 'wood', name: 'Oak', note: 'warm & rustic', shadow: 0.42, pool: 0.06 },
+  ],
   presets: [
     { name: 'Love Letter', wrap: 'noir', flowers: [['rose-red', 7], ['babys-breath', 3], ['eucalyptus', 3]] },
     { name: 'Sunshine', wrap: 'kraft', flowers: [['sunflower', 3], ['tulip-yellow', 3], ['marigold', 3], ['daisy', 2], ['eucalyptus', 2]] },

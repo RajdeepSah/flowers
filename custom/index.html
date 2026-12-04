@@ -19,6 +19,9 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <div id="backdrop" aria-hidden="true"></div>
+  <div id="pool" aria-hidden="true"></div>
+  <canvas id="shade" aria-hidden="true"></canvas>
   <canvas id="stage" aria-label="Your bouquet. Drag a flower to move it, drag it out to remove it."></canvas>
 
   <header id="top">
@@ -48,7 +51,7 @@
     <div class="grip" id="grip" aria-hidden="true"></div>
     <nav class="tabs" role="tablist">
       <button role="tab" data-tab="flowers" class="on">Flowers</button>
-      <button role="tab" data-tab="wrap">Wrapping</button>
+      <button role="tab" data-tab="wrap">Style</button>
       <button role="tab" data-tab="note">Note</button>
     </nav>
     <section id="tab-flowers" class="tab on"><div id="flower-list" class="cards"></div></section>

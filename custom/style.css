@@ -27,6 +27,49 @@ html, body {
 
 button { font: inherit; color: inherit; cursor: pointer; }
 
+/* ---------- the table the bouquet lies on (fades between choices) ---------- */
+#backdrop { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+.bd-layer {
+  position: absolute; inset: 0;
+  background-position: center; background-size: cover;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+.bd-layer.on { opacity: 1; }
+.bd-layer::after { /* soft photographic falloff towards the edges */
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(130% 100% at 42% 36%, rgba(18, 11, 8, 0) 48%, rgba(18, 11, 8, 0.4) 100%);
+}
+.bd-dark { background: radial-gradient(120% 90% at 50% 38%, #2a1d17 0%, #140e0c 45%, #070505 100%) #0b0807; }
+.bd-dark::after { display: none; }
+.bd-linen { background-image: url(assets/backdrops/linen.webp); background-color: #d6cbbb; }
+.bd-marble { background-image: url(assets/backdrops/marble.webp); background-color: #e4e2de; }
+.bd-wood { background-image: url(assets/backdrops/wood.webp); background-color: #5a3a22; }
+
+/* light tables: dark lettering where text sits straight on the table */
+body.bd-light #top h1, body.bd-light #empty .lead, body.bd-light #receive .for { color: #2b1f19; text-shadow: 0 1px 8px rgba(255, 250, 244, 0.5); }
+body.bd-light #top h1 em, body.bd-light #receive .for span { color: #94682f; }
+body.bd-light #empty .sub, body.bd-light #receive .from { color: rgba(43, 31, 25, 0.72); }
+body.bd-light .chip { background: rgba(255, 250, 244, 0.72); color: #2b1f19; border-color: rgba(148, 104, 47, 0.5); }
+
+/* the bouquet's shadow on the table (a quarter-size canvas, scaled up softly) and its pool of light */
+#shade {
+  position: fixed; inset: 0;
+  width: 100vw; height: 100vh; height: 100dvh;
+  pointer-events: none;
+  transition: opacity 0.6s;
+}
+#pool {
+  position: fixed; left: 0; top: 0;
+  width: 200px; height: 200px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 228, 188, 0.1), rgba(255, 228, 188, 0.05) 50%, rgba(255, 228, 188, 0));
+  transform-origin: 0 0;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
 #stage {
   position: fixed;
   inset: 0;
@@ -55,6 +98,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   font-size: 22px;
   letter-spacing: 0.02em;
 }
+#top h1 { text-shadow: 0 1px 10px rgba(0, 0, 0, 0.35); }
 #top h1 em { color: var(--gold); font-style: italic; }
 #top .actions { display: flex; gap: 6px; pointer-events: auto; }
 .icon {
@@ -205,12 +249,17 @@ body.collapsed #panel { transform: translateY(calc(100% - 64px - env(safe-area-i
   padding: 0;
 }
 .fcard.has .minus { display: block; }
+/* "Fill gaps": half eucalyptus, half baby's breath */
+.fcard.fill .ph { position: relative; border: 1px dashed var(--gold); }
+.fcard.fill .ph img { position: absolute; inset: 0; }
+.fcard.fill .ph img.b { clip-path: inset(0 0 0 50%); }
+.fcard.fill .nm { color: var(--gold); }
 
 .wraps { display: flex; gap: 10px; padding: 6px 14px 10px; overflow-x: auto; height: 100%; touch-action: pan-x; scrollbar-width: none; }
 .wraps::-webkit-scrollbar { display: none; }
 .wcard { flex: none; width: 86px; border: 0; background: none; text-align: center; padding: 0; }
 .wcard .ph {
-  width: 86px; height: 104px;
+  width: 86px; height: 84px;
   border-radius: 14px;
   border: 1px solid var(--line);
   background: radial-gradient(circle at 50% 35%, #33251f, #191210);
@@ -219,8 +268,16 @@ body.collapsed #panel { transform: translateY(calc(100% - 64px - env(safe-area-i
 }
 .wcard .ph img { height: 92%; }
 .wcard.on .ph { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold) inset; }
-.wcard .nm { font-size: 15px; margin-top: 4px; }
-.wcard .mn { font-size: 12px; color: var(--soft); font-style: italic; }
+.wcard .nm { display: block; font-size: 15px; line-height: 1.15; margin-top: 3px; }
+.wraps .sep { flex: none; width: 16px; display: flex; align-items: center; justify-content: center; }
+.wraps .sep span {
+  writing-mode: vertical-rl; transform: rotate(180deg);
+  font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--soft);
+}
+.wraps .sep:not(:first-child) { margin-left: 6px; border-left: 1px solid var(--line); width: 24px; }
+.bcard .ph { background: radial-gradient(120% 90% at 50% 38%, #2a1d17 0%, #140e0c 55%, #070505 100%); }
+.bcard .ph img { width: 100%; height: 100%; object-fit: cover; }
+.wcard .mn { display: block; font-size: 12px; line-height: 1.1; color: var(--soft); font-style: italic; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 #tab-note { padding: 4px 18px 8px; }
 #tab-note label { display: block; font-size: 14px; color: var(--soft); margin: 4px 0 8px; }
@@ -369,9 +426,12 @@ body.receiving #top, body.receiving #panel, body.receiving #empty { display: non
     touch-action: pan-y;
   }
   .fcard .ph { width: 76px; height: 76px; }
+  .wcard .ph { height: 104px; }
   .fcard .minus { top: 50px; right: 18px; }
   .fcard .badge { right: 22px; }
-  .wraps { flex-wrap: wrap; justify-content: center; }
+  .wraps { flex-wrap: wrap; justify-content: center; align-content: flex-start; }
+  .wraps .sep, .wraps .sep:not(:first-child) { width: 100%; flex-basis: 100%; margin: 4px 0 0; border-left: 0; justify-content: flex-start; padding-left: 4px; }
+  .wraps .sep span { writing-mode: horizontal-tb; transform: none; }
   #top h1 { font-size: 26px; }
   .modal { align-items: center; }
   .modal .sheet { border-radius: 22px; }
