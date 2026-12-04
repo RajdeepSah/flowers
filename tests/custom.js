@@ -64,15 +64,37 @@ async function run(browser, label, opts) {
   });
   check(`${label}: the flower is drawn`, painted > 500, painted);
 
+  // fill gaps: greenery and baby's breath tucked in around it
+  await page.click('.fcard.fill');
+  await page.waitForTimeout(2000);
+  const filled = await page.evaluate(() => window.bouquet.flowers.filter((f) => !f.leaving).map((f) => f.type));
+  check(`${label}: fill gaps adds greenery`, filled.length === 3 && filled.slice(1).every((t) => t === 'eucalyptus' || t === 'babys-breath'), filled.join(','));
+
   // preset
   await page.evaluate(() => window.bouquet.applyPreset(window.bouquet.presets[2], { x: innerWidth / 2, y: innerHeight }));
   await page.waitForTimeout(3500);
   check(`${label}: preset builds the bouquet`, (await count(page)) === 13, await count(page));
   check(`${label}: preset sets its wrap`, (await page.evaluate(() => window.bouquet.state.wrap)) === 'blush');
+  // flowers on the left use the photo leaning left, on the right the one leaning right
+  const sides = await page.evaluate(() => {
+    let ok = 0, n = 0, bad = [];
+    for (const f of window.bouquet.flowers) {
+      if (f.leaving) continue;
+      const want = Math.atan2(-f.pos.x, -f.pos.y);
+      if (Math.abs(want) < 0.3) continue;
+      n++;
+      if (f.v === (want > 0 ? 'l' : 'r')) ok++; else bad.push(f.type + ':' + f.v + ':' + want.toFixed(2));
+    }
+    return { ok, n, bad: bad.join(' ') };
+  });
+  check(`${label}: outer flowers turn outward (side photos)`, sides.n > 0 && sides.ok === sides.n, `${sides.ok}/${sides.n} ${sides.bad}`);
   await page.click('.tabs button[data-tab="wrap"]');
   await page.click('.wcard[data-id="kraft"]');
   await page.waitForTimeout(700);
   check(`${label}: wrap can be changed`, (await page.evaluate(() => window.bouquet.state.wrap)) === 'kraft');
+  await page.click('.bcard[data-id="linen"]');
+  await page.waitForTimeout(1200);
+  check(`${label}: table can be changed`, await page.evaluate(() => window.bouquet.state.backdrop === 'linen' && document.body.classList.contains('bd-light') && !!document.querySelector('#backdrop .bd-linen.on')));
   await page.click('.tabs button[data-tab="flowers"]');
   await page.waitForTimeout(1500);
 
@@ -117,14 +139,14 @@ async function run(browser, label, opts) {
   // link round trip
   const code = await page.evaluate(() => window.bouquet.encodeState());
   const back = await page.evaluate((c) => window.bouquet.decodeState(c), code);
-  check(`${label}: share link keeps every flower and the note`, back.flowers.length === n0 - 1 && back.note.to === 'Aria' && back.wrap === 'kraft', `${code.length} chars`);
+  check(`${label}: share link keeps every flower, the note and the table`, back.flowers.length === n0 - 1 && back.note.to === 'Aria' && back.wrap === 'kraft' && back.backdrop === 'linen', `${code.length} chars`);
 
   // draft survives a reload
   await page.waitForTimeout(600);
   await page.reload();
   await page.waitForFunction(() => window.bouquet, null, { timeout: 20000 });
   await page.waitForTimeout(3000);
-  check(`${label}: draft is restored after reload`, (await count(page)) === n0 - 1, await count(page));
+  check(`${label}: draft is restored after reload`, (await count(page)) === n0 - 1 && (await page.evaluate(() => window.bouquet.state.backdrop)) === 'linen', await count(page));
 
   const noScroll = await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
   check(`${label}: no sideways scroll`, noScroll);
@@ -142,6 +164,8 @@ async function run(browser, label, opts) {
   await recv.goto(base + '#b=' + code);
   await recv.waitForFunction(() => window.bouquet, null, { timeout: 20000 });
   check(`${label}: link opens the receiving view`, await recv.evaluate(() => document.body.classList.contains('receiving')));
+  await recv.waitForTimeout(600);
+  check(`${label}: they see it on the same table`, await recv.evaluate(() => window.bouquet.state.backdrop === 'linen'));
   await recv.waitForTimeout(1400 + (n0 - 1) * 170 + 2600);
   check(`${label}: every flower arrives`, (await recv.evaluate(() => window.bouquet.count)) === n0 - 1);
   check(`${label}: greeting shows the name`, (await recv.textContent('#r-to')) === 'Aria' && await recv.evaluate(() => document.querySelector('#receive .for').classList.contains('show')));
