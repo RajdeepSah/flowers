@@ -22,8 +22,8 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
-  // Leave other sites in this folder (e.g. /sunflower/) and video range requests alone.
-  if (url.pathname.includes('/sunflower/') || e.request.headers.has('range')) return;
+  // Leave the other sites in this folder (/sunflower/, /custom/) and video range requests alone.
+  if (/\/(sunflower|custom)\//.test(url.pathname) || e.request.headers.has('range')) return;
   e.respondWith(caches.open(CACHE).then(async (cache) => {
     const saved = await cache.match(e.request, { ignoreSearch: true });
     const fresh = fetch(e.request)
