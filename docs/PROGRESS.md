@@ -25,6 +25,7 @@ Update this file after every phase.
 | 24. Touchable Home Screen app: manifest, icons, offline service worker | ✅ done |
 | 25. Sunflower site (`sunflower/`): generated photoreal footage + WebGL touch effects | ✅ done |
 | 26. Pick Your Own Flowers (`custom/`): bouquet builder, wraps, note, share link, receiving view | ✅ done |
+| 27. Bouquet realism: side photos, shared light, cast shadow, tables, fill gaps | ✅ done |
 
 **Status: version 3 complete.** `npm test` → all 13 checks pass.
 
@@ -58,7 +59,12 @@ Update this file after every phase.
 - The lily site's `sw.js` ignores `/sunflower/` and video range requests.
 
 ## Pick Your Own Flowers
-- Lives in `custom/`, separate from the other sites. Test: `node tests/custom.js` (40 checks).
+- Lives in `custom/`, separate from the other sites. Test: `node tests/custom.js` (48 checks).
+- Every flower has three photos (straight, leaning left, leaning right); the
+  engine picks one per flower by position. Side photos load after the straight
+  one, only for flowers in use.
+- Shared lighting pass, depth dimming, table shadow (own small canvas `#shade`)
+  and light pool (`#pool`) — headless test runs ~60 fps on the phone profile.
 - Asset brief, tools and how to add a flower: `custom/README.md`.
 - The lily site's `sw.js` ignores `/custom/` too.
 

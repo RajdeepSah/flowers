@@ -62,3 +62,10 @@ Looked flat and illustrated, so it was replaced by version 2
     iPhone with Canvas 2D. 17 flowers with meanings, 5 wraps (photo cones split
     into back/front layers), note card, presets, drag to place / remove, share
     link with a receiving reveal, save as image, draft kept on device. 40-check test.
+27. Bouquet realism: leaning left/right three-quarter photos of every flower
+    (34 more, same brief and light) chosen by where each flower sits, so light
+    never turns with the stem and outer flowers face outwards; stems extended
+    along their own lower stem; one shared light pass + dimmer back flowers;
+    cast shadow and warm light pool on the table; tables (Evening, Linen, Marble,
+    Oak) in a new Style tab, kept in the link and draft; "Fill gaps" adds
+    eucalyptus and baby's breath where the bouquet has holes. 48-check test.

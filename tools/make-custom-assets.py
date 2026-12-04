@@ -9,8 +9,15 @@ measures where the bloom and the stem end are, so the bouquet engine can turn
 each stem into the binding point. Wraps get a back layer (whole cone) and a
 front layer (the paper in front of the stems, cut along the paper's own rim),
 plus recoloured variants. Everything is summarised in custom/assets/meta.json.
+
+Each flower can also have two side views, <id>-l.png and <id>-r.png (the stem
+leaning left / right, the bloom turned a little that way, same light from the
+upper left). The bouquet uses them for flowers on the left and right, so the
+light never turns with the stem. Optional backdrop-<name>.png photos become
+table surfaces in custom/assets/backdrops/.
 """
 import json
+import math
 import os
 import sys
 
@@ -104,17 +111,93 @@ def measure(im):
     }
 
 
-meta = {'flowers': {}, 'wraps': {}}
+def stem_axis(im, m):
+    """Direction of the stem just above the cut, and a clean straight piece of it.
 
-for fid in FLOWERS:
-    im = Image.open(os.path.join(SRC, f'{fid}.png')).convert('RGBA')
+    Follows the stem upwards from the cut end row by row (ignoring leaves next to
+    it), fits a straight line through the centres, and returns the angle
+    (0 = straight down, positive = cut end to the right) plus a box around the
+    lowest clean part, used to lengthen the stem in the bouquet.
+    """
+    a = im.getchannel('A').load()
+    w, h = im.size
+    bb = im.getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox()
+    top, bot = bb[1], bb[3] - 1
+    span = bot - top
+    ex = m['stemEnd'][0] * w
+
+    def runs(y):
+        out, x0 = [], None
+        for x in range(w):
+            on = a[x, y] > 90
+            if on and x0 is None:
+                x0 = x
+            elif not on and x0 is not None:
+                out.append((x0, x - 1)); x0 = None
+        if x0 is not None:
+            out.append((x0, w - 1))
+        return out
+
+    y = int(bot - max(3, span * 0.015))
+    cand = runs(y)
+    if not cand:
+        return None
+    cur = min(cand, key=lambda r: abs((r[0] + r[1]) / 2 - ex))
+    rows = [(y, cur[0], cur[1])]
+    base = None
+    while y > bot - span * 0.3:
+        y -= 1
+        near = [r for r in runs(y) if r[1] >= cur[0] - 3 and r[0] <= cur[1] + 3]
+        if not near:
+            break
+        r = min(near, key=lambda r: abs((r[0] + r[1]) / 2 - (cur[0] + cur[1]) / 2))
+        if len(rows) == 12:
+            base = sorted(b - a_ + 1 for _, a_, b in rows)[6]
+        if base and (r[1] - r[0] + 1) > base * 1.6:
+            break  # a leaf or branch joins the stem here
+        cur = r
+        rows.append((y, r[0], r[1]))
+    if len(rows) < 10:
+        return None
+    ys = [r[0] for r in rows]
+    cs = [(r[1] + r[2]) / 2 for r in rows]
+    my, mc = sum(ys) / len(ys), sum(cs) / len(cs)
+    sxx = sum((yy - my) ** 2 for yy in ys)
+    beta = sum((yy - my) * (cc - mc) for yy, cc in zip(ys, cs)) / sxx  # dx per dy
+    ang = math.atan(beta)
+    widths = sorted(r[2] - r[1] + 1 for r in rows)
+    true_w = widths[len(widths) // 2] * math.cos(ang)
+    piece = rows[:min(len(rows), 70)]
+    py = [r[0] for r in piece]
+    cy = (max(py) + min(py)) / 2
+    cx = mc + beta * (cy - my)
+    length = (max(py) - min(py)) / math.cos(ang)
+    half = true_w * 0.5 + 2
+    return {
+        'axis': round(ang, 4),
+        'strip': [round(cx / w, 4), round(cy / h, 4), round(length / h, 4), round(half / w, 4)],
+    }
+
+
+def prepare(path):
+    im = Image.open(path).convert('RGBA')
     bb = im.getchannel('A').point(lambda v: 255 if v > 8 else 0).getbbox()
     pad = 6
     im = im.crop((max(0, bb[0] - pad), max(0, bb[1] - pad), min(im.width, bb[2] + pad), min(im.height, bb[3] + pad)))
     if im.height > MAX_H:
         im = im.resize((round(im.width * MAX_H / im.height), MAX_H), Image.LANCZOS)
-    save_webp(im, os.path.join(OUT, 'flowers', f'{fid}.webp'))
     m = measure(im)
+    ax = stem_axis(im, m)
+    if ax:
+        m.update(ax)
+    return im, m
+
+
+meta = {'flowers': {}, 'wraps': {}}
+
+for fid in FLOWERS:
+    im, m = prepare(os.path.join(SRC, f'{fid}.png'))
+    save_webp(im, os.path.join(OUT, 'flowers', f'{fid}.webp'))
     meta['flowers'][fid] = m
     # picker thumbnail: square around the bloom
     w, h = im.size
@@ -122,7 +205,16 @@ for fid in FLOWERS:
     r = max(m['headW'] * w, m['headH'] * h) * 0.62
     thumb = im.crop((int(cx - r), int(cy - r), int(cx + r), int(cy + r))).resize((240, 240), Image.LANCZOS)
     save_webp(thumb, os.path.join(OUT, 'flowers', f'{fid}-thumb.webp'), q=82)
-    print(f'{fid:13s} {im.size} head {m["head"]} headW {m["headW"]} stemEnd {m["stemEnd"]}')
+    print(f'{fid:15s} {im.size} head {m["head"]} headW {m["headW"]} stemEnd {m["stemEnd"]} axis {m.get("axis")}')
+    # side views (stem leaning left / right)
+    for side in ('l', 'r'):
+        src = os.path.join(SRC, f'{fid}-{side}.png')
+        if not os.path.exists(src):
+            continue
+        sim, sm = prepare(src)
+        save_webp(sim, os.path.join(OUT, 'flowers', f'{fid}-{side}.webp'))
+        m.setdefault('sides', {})[side] = sm
+        print(f'{fid + "-" + side:15s} {sim.size} head {sm["head"]} headW {sm["headW"]} stemEnd {sm["stemEnd"]} axis {sm.get("axis")}')
 
 
 # ---------- wraps ----------
@@ -206,6 +298,20 @@ if os.path.exists(tw):
     im.thumbnail((520, 520), Image.LANCZOS)
     save_webp(im, os.path.join(OUT, 'wraps', 'twine.webp'))
     meta['twine'] = {'size': list(im.size)}
+
+# table surfaces (backdrops)
+for name in ('linen', 'marble', 'wood'):
+    src = os.path.join(SRC, f'backdrop-{name}.png')
+    if not os.path.exists(src):
+        continue
+    os.makedirs(os.path.join(OUT, 'backdrops'), exist_ok=True)
+    im = Image.open(src).convert('RGB')
+    im.thumbnail((1280, 1280), Image.LANCZOS)
+    im.save(os.path.join(OUT, 'backdrops', f'{name}.webp'), 'WEBP', quality=70, method=6)
+    t = im.copy()
+    t.thumbnail((160, 160), Image.LANCZOS)
+    t.save(os.path.join(OUT, 'backdrops', f'{name}-thumb.webp'), 'WEBP', quality=80, method=6)
+    print(f'backdrop {name}: {im.size}')
 
 json.dump(meta, open(os.path.join(OUT, 'meta.json'), 'w'), indent=1)
 # same data as a script, so the page also works when opened from disk

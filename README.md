@@ -23,7 +23,8 @@ Works in Safari 15+ (iPhone/iPad/Mac) and Chrome.
 3. After a minute open `https://<your-username>.github.io/flowers/`.
 
 ## Pick Your Own Flowers
-Build your own bouquet from 17 photoreal flowers, wrap it, add a note and send
+Build your own bouquet from 17 photoreal flowers, wrap it, lay it on a table
+(dark, linen, marble or oak), fill the gaps with greenery, add a note and send
 it as a link — see `custom/README.md`. Published at
 `https://rajdeepsah.github.io/flowers/custom/`.
 
