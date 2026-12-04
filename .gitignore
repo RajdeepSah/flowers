@@ -4,3 +4,4 @@ tests/phone.png
 compare.png
 .DS_Store
 tests/sun-*.png
+tests/custom-*-receive.png

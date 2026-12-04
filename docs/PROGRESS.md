@@ -24,6 +24,7 @@ Update this file after every phase.
 | 23. iPhone wallpapers: still PNG + Live Photo pair + MP4 (`wallpaper/`) | ✅ done |
 | 24. Touchable Home Screen app: manifest, icons, offline service worker | ✅ done |
 | 25. Sunflower site (`sunflower/`): generated photoreal footage + WebGL touch effects | ✅ done |
+| 26. Pick Your Own Flowers (`custom/`): bouquet builder, wraps, note, share link, receiving view | ✅ done |
 
 **Status: version 3 complete.** `npm test` → all 13 checks pass.
 
@@ -55,6 +56,11 @@ Update this file after every phase.
 - Test: `node tests/sunflower.js` (22 checks, desktop + phone).
 - How the footage was generated (models, prompts): `sunflower/README.md`.
 - The lily site's `sw.js` ignores `/sunflower/` and video range requests.
+
+## Pick Your Own Flowers
+- Lives in `custom/`, separate from the other sites. Test: `node tests/custom.js` (40 checks).
+- Asset brief, tools and how to add a flower: `custom/README.md`.
+- The lily site's `sw.js` ignores `/custom/` too.
 
 ## Notes for the next session
 - Read `docs/PLAN.md` and this file. Run `npm install`, `npm run build`, `npm test`.

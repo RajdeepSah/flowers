@@ -22,6 +22,11 @@ Works in Safari 15+ (iPhone/iPad/Mac) and Chrome.
    Branch: `main`, folder `/ (root)` → Save.
 3. After a minute open `https://<your-username>.github.io/flowers/`.
 
+## Pick Your Own Flowers
+Build your own bouquet from 17 photoreal flowers, wrap it, add a note and send
+it as a link — see `custom/README.md`. Published at
+`https://rajdeepsah.github.io/flowers/custom/`.
+
 ## Sunflower version
 A second, separate site in `sunflower/`: a photoreal sunflower bouquet (real
 generated footage) with touch effects — see `sunflower/README.md`.
@@ -89,6 +94,9 @@ manifest.webmanifest  Home Screen app settings (name, icon, full screen)
 sw.js               offline copy for the Home Screen app
 icons/              app icons (made by tools/make-icons.js)
 sunflower/          the sunflower site (index.html, app.js, assets/)
+custom/             Pick Your Own Flowers (bouquet builder)
+tools/make-custom-assets.py  prepares the bouquet builder's flowers and wraps
+tests/custom.js     browser test for the bouquet builder
 tools/make-sunflower-media.sh  prepares the sunflower video, poster, icons
 tests/sunflower.js  browser test for the sunflower site
 .claude/skills/     "compare-to-video" skill for future sessions

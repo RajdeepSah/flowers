@@ -55,3 +55,10 @@ Looked flat and illustrated, so it was replaced by version 2
     sway from the twine, tap = warm light + pollen + real falling petals,
     tap empty space = breeze, hover light, light-rise intro. Poster-first loading,
     plain-video fallback. 22-check browser test.
+
+## Pick Your Own Flowers (separate site in `custom/`)
+26. Approach: photoreal single stems (generated with one shared brief, transparent
+    background) composed live by a physics layout — real-time, natural, works on
+    iPhone with Canvas 2D. 17 flowers with meanings, 5 wraps (photo cones split
+    into back/front layers), note card, presets, drag to place / remove, share
+    link with a receiving reveal, save as image, draft kept on device. 40-check test.
